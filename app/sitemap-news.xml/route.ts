@@ -16,11 +16,12 @@ export async function GET() {
         status: PostStatus.PUBLISHED,
         publishedAt: { gte: cutoff, lte: now }
       },
-      select: { title: true, slug: true, publishedAt: true, updatedAt: true },
-      orderBy: { publishedAt: 'desc' },
+      select: { editorialAt:true, title: true, slug: true, publishedAt: true, updatedAt: true },
+      orderBy: [{ publishedAt: 'desc' },{id:'desc'}],
       take: 1000
     })
-    .catch(() => [] as Awaited<ReturnType<typeof prisma.post.findMany>>);
+    .catch(() => null);
+  if(!posts)return new Response('No disponible',{status:503,headers:{'Retry-After':'300'}});
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
@@ -36,7 +37,7 @@ ${posts
     <news:publication_date>${(post.publishedAt || post.updatedAt).toISOString()}</news:publication_date>
     <news:title>${escapeXml(post.title)}</news:title>
   </news:news>
-  <lastmod>${post.updatedAt.toISOString()}</lastmod>
+  <lastmod>${(post.editorialAt || post.publishedAt || post.updatedAt).toISOString()}</lastmod>
 </url>`
   )
   .join('\n')}

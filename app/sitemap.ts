@@ -35,9 +35,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [posts, categories, authors, latestByCategory, latestByAuthor] = await Promise.all([
       prisma.post.findMany({
         where: publishedWhere,
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, editorialAt:true, publishedAt:true },
         orderBy: [{ publishedAt: 'desc' }, {id:'desc'}],
-        take: 45001
+        take: 45000
       }),
       prisma.category.findMany({
         where: { isActive: true },
@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       prisma.post.groupBy({ by: ['authorId'], where: publishedWhere, _max: { publishedAt: true } })
     ]);
 
-    if (posts.length > 45000 || posts.length + categories.length + authors.length + staticRoutes.length + 1 > 50000)
+    if (posts.length + categories.length + authors.length + staticRoutes.length + 1 > 50000)
       throw new Error('Se requiere particionar el sitemap');
     // A section or author page changes when a story is published in it.
     const categoryLatest = new Map(latestByCategory.map((row) => [row.categoryId, row._max.publishedAt]));
@@ -60,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       dates.reduce<Date | undefined>((max, date) => (date && (!max || date > max) ? date : max), undefined);
 
     return [
-      { ...home, lastModified: posts[0]?.updatedAt },
+      { ...home, lastModified: posts[0]?.editorialAt || posts[0]?.publishedAt || undefined },
       ...staticRoutes,
       ...categories.map((category) => ({
         url: absoluteUrl(`/categoria/${category.slug}`),
@@ -76,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
       ...posts.map((post) => ({
         url: absoluteUrl(`/noticias/${post.slug}`),
-        lastModified: post.updatedAt,
+        lastModified: post.editorialAt || post.publishedAt || undefined,
         changeFrequency: 'weekly' as const,
         priority: 0.8
       }))

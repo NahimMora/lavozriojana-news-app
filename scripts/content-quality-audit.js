@@ -101,18 +101,10 @@ async function main() {
     };
   });
 
-  // Slugs casi idénticos (distancia de edición baja entre notas distintas).
-  const slugPairs = [];
-  for (let i = 0; i < posts.length; i += 1) {
-    for (let j = i + 1; j < posts.length; j += 1) {
-      const a = posts[i].slug;
-      const b = posts[j].slug;
-      if (Math.abs(a.length - b.length) > 4) continue;
-      if (levenshtein(a, b) <= 2 && a !== b) {
-        slugPairs.push(`${a} ~ ${b}`);
-      }
-    }
-  }
+  // Candidatos de revisión, sin decisión automática ni todos contra todos.
+  const {pairs,comparisons}=require('./quality-candidates.js').candidates(posts,levenshtein);
+  const slugPairs=pairs;
+  if(!asCsv)console.log('Comparaciones acotadas:', comparisons);
 
   const flagged = rows.filter((row) => row.issues !== '—');
 

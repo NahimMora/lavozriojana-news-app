@@ -23,8 +23,8 @@ export function postSocialImage(post: Pick<SeoPost, 'title' | 'category' | 'main
   return absoluteUrl(`/og/article?${params.toString()}`);
 }
 
-export function postModifiedDate(post: Pick<SeoPost, 'updatedAt'>) {
-  return post.updatedAt;
+export function postModifiedDate(post: Pick<SeoPost, 'updatedAt'|'editorialAt'|'publishedAt'>) {
+  return post.editorialAt || post.publishedAt || post.updatedAt;
 }
 
 /* Next.js replaces `alternates` and `openGraph` whole when a page defines them,
