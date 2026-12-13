@@ -49,6 +49,10 @@ export async function DELETE(request: Request, { params }: Context) {
   const id = parseNumericId(params.id);
   if (!id) return jsonError('ID inválido.', 400);
 
+  const current = await prisma.post.findUnique({where:{id},select:{metadata:true}});
+  const meta = current?.metadata;
+  if (meta && typeof meta === 'object' && 'editorialV1' in meta)
+    return jsonError('Requiere revisión editorial',409);
   const hard = new URL(request.url).searchParams.get('hard') === 'true';
   if (hard) {
     await prisma.post.delete({ where: { id } });

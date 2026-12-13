@@ -22,7 +22,7 @@ type ImageInput = Partial<
 >;
 type VideoInput = Partial<Pick<PostCreateInput, 'video' | 'videoUrl' | 'videoPoster'>>;
 
-async function resolveCategory(input: Pick<PostCreateInput, 'categoryId' | 'categorySlug' | 'categoryName'>) {
+async function resolveCategory(prisma: Prisma.TransactionClient, input: Pick<PostCreateInput, 'categoryId' | 'categorySlug' | 'categoryName'>) {
   if (input.categoryId) {
     const category = await prisma.category.findUnique({ where: { id: input.categoryId } });
     if (!category) throw new Error('Categoría inexistente.');
@@ -44,13 +44,13 @@ async function resolveCategory(input: Pick<PostCreateInput, 'categoryId' | 'cate
   return prisma.category.create({
     data: {
       name: input.categoryName,
-      slug: await ensureUniqueCategorySlug(input.categoryName),
+      slug: await ensureUniqueCategorySlug(input.categoryName, undefined, prisma),
       description: `Noticias de ${input.categoryName}.`
     }
   });
 }
 
-async function resolveAuthor(input: Pick<PostCreateInput, 'authorId' | 'authorSlug' | 'authorName'>) {
+async function resolveAuthor(prisma: Prisma.TransactionClient, input: Pick<PostCreateInput, 'authorId' | 'authorSlug' | 'authorName'>) {
   if (input.authorId) {
     const author = await prisma.author.findUnique({ where: { id: input.authorId } });
     if (!author) throw new Error('Autor inexistente.');
@@ -159,79 +159,80 @@ function requireArticleBody(value: string) {
   return html;
 }
 
-// Reservado hasta disponer de identidad durable y revisión con permisos separados.
+// El canal heredado nunca autoriza mutaciones del piloto.
 function requireLegacy(metadata: unknown) {
   if (metadata && typeof metadata === 'object' && 'editorialV1' in metadata)
-    throw new Error('Ingreso editorial v1 pendiente de habilitación.');
+    throw new Error('Usá el canal de revisión editorial.');
 }
 
 export async function createPost(input: PostCreateInput) {
   requireLegacy(input.metadata);
+  return prisma.$transaction(tx => insertPost(tx, input));
+}
+
+export async function insertPost(tx: Prisma.TransactionClient, input: PostCreateInput) {
   const contentHtml = requireArticleBody(input.contentHtml);
-  const category = await resolveCategory(input);
-  const author = await resolveAuthor(input);
-  const slug = await ensureUniquePostSlug(input.slug || input.title);
+  const category = await resolveCategory(tx, input);
+  const author = await resolveAuthor(tx, input);
+  const slug = await ensureUniquePostSlug(input.slug || input.title, undefined, tx);
   const publishedAt = input.status === PostStatus.PUBLISHED ? input.publishedAt || new Date() : input.publishedAt || null;
+  const post = await tx.post.create({
+    data: {
+      title: input.title,
+      slug,
+      excerpt: input.excerpt,
+      contentHtml,
+      contentText: plainTextFromHtml(contentHtml),
+      categoryId: category.id,
+      authorId: author.id,
+      sourceName: input.sourceName || null,
+      sourceUrl: input.sourceUrl || null,
+      ...imageFields(input),
+      ...videoFields(input),
+      status: input.status,
+      publishedAt,
+      seoTitle: input.seoTitle || null,
+      seoDescription: input.seoDescription || null,
+      ogTitle: input.ogTitle || null,
+      ogDescription: input.ogDescription || null,
+      ogImageUrl: input.ogImageUrl || null,
+      isFeatured: input.isFeatured,
+      isBreaking: input.isBreaking,
+      editorialPriority: input.editorialPriority,
+      metadata: input.metadata || undefined,
+      storyKey: input.storyKey || null
+    }
+  });
 
-  return prisma.$transaction(async (tx) => {
-    const post = await tx.post.create({
-      data: {
-        title: input.title,
-        slug,
-        excerpt: input.excerpt,
-        contentHtml,
-        contentText: plainTextFromHtml(contentHtml),
-        categoryId: category.id,
-        authorId: author.id,
-        sourceName: input.sourceName || null,
-        sourceUrl: input.sourceUrl || null,
-        ...imageFields(input),
-        ...videoFields(input),
-        status: input.status,
-        publishedAt,
-        seoTitle: input.seoTitle || null,
-        seoDescription: input.seoDescription || null,
-        ogTitle: input.ogTitle || null,
-        ogDescription: input.ogDescription || null,
-        ogImageUrl: input.ogImageUrl || null,
-        isFeatured: input.isFeatured,
-        isBreaking: input.isBreaking,
-        editorialPriority: input.editorialPriority,
-        metadata: input.metadata || undefined,
-        storyKey: input.storyKey || null
-      }
-    });
+  await replacePostTags(tx, post.id, input.tags);
+  await replacePostSources(tx, post.id, input.sources);
 
-    await replacePostTags(tx, post.id, input.tags);
-    await replacePostSources(tx, post.id, input.sources);
-
-    return tx.post.findUniqueOrThrow({
-      where: { id: post.id },
-      include: publicPostInclude
-    });
+  return tx.post.findUniqueOrThrow({
+    where: { id: post.id },
+    include: publicPostInclude
   });
 }
 
 export async function updatePost(id: number, input: PostPatchInput) {
-  const current = await prisma.post.findUnique({ where: { id } });
-  if (!current) throw new Error('Noticia inexistente.');
-  requireLegacy(current.metadata);
-  requireLegacy(input.metadata);
-
-  const category = input.categoryId || input.categorySlug || input.categoryName ? await resolveCategory(input) : null;
-  const author = input.authorId || input.authorSlug || input.authorName ? await resolveAuthor(input) : null;
-  const contentHtml = input.contentHtml !== undefined ? requireArticleBody(input.contentHtml) : undefined;
-  const nextSlugSource = input.slug;
-  const nextSlug = nextSlugSource ? await ensureUniquePostSlug(nextSlugSource, id) : undefined;
-  const publishedAt =
-    input.publishedAt === null
-      ? null
-      : input.publishedAt ||
-        (input.status === PostStatus.PUBLISHED && !current.publishedAt ? new Date() : undefined);
-
   return prisma.$transaction(async (tx) => {
+    const current = await tx.post.findUnique({ where: { id } });
+    if (!current) throw new Error('Noticia inexistente.');
+    requireLegacy(current.metadata);
+    requireLegacy(input.metadata);
+
+    const category = input.categoryId || input.categorySlug || input.categoryName ? await resolveCategory(tx, input) : null;
+    const author = input.authorId || input.authorSlug || input.authorName ? await resolveAuthor(tx, input) : null;
+    const contentHtml = input.contentHtml !== undefined ? requireArticleBody(input.contentHtml) : undefined;
+    const nextSlugSource = input.slug;
+    const nextSlug = nextSlugSource ? await ensureUniquePostSlug(nextSlugSource, id, tx) : undefined;
+    const publishedAt =
+      input.publishedAt === null
+        ? null
+        : input.publishedAt ||
+          (input.status === PostStatus.PUBLISHED && !current.publishedAt ? new Date() : undefined);
+
     const updated = await tx.post.update({
-      where: { id },
+      where: { id, updatedAt: current.updatedAt },
       data: {
         ...(input.title ? { title: input.title } : {}),
         ...(nextSlug ? { slug: nextSlug } : {}),
@@ -272,6 +273,7 @@ export async function updatePost(id: number, input: PostPatchInput) {
     });
 
     if (nextSlug && nextSlug !== current.slug) {
+      await tx.redirect.updateMany({where:{postId:id}, data:{toSlug:nextSlug}});
       await tx.redirect.upsert({
         where: { fromSlug: current.slug },
         update: { toSlug: nextSlug, postId: id },

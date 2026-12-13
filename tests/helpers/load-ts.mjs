@@ -32,7 +32,7 @@ async function build(file) {
     fileName: file
   });
   const imports = [...outputText.matchAll(/(from\s+|import\s*\(\s*|import\s+)(['"])((?:@\/|\.{1,2}\/)[^'"]+)\2/g)];
-  let code = outputText;
+  let code = outputText.replace(/(['"])next\/server\1/g, "'next/server.js'");
   for (const match of imports) {
     const dependency = resolveSource(file, match[3]);
     const dependencyOut = await build(dependency);

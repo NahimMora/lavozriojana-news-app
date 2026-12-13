@@ -138,6 +138,7 @@ model Post {
   comments          Comment[]
   pageViews         PageView[]
   redirects         Redirect[]
+  editorialImport   EditorialImport?
   sources           PostSource[]
 
   @@index([status, publishedAt])
@@ -310,4 +311,19 @@ model Redirect {
 
   @@index([toSlug])
   @@map("redirects")
+}
+
+/// Pilotos v1. Tabla adicional sin alterar los posts históricos.
+model EditorialImport {
+  identity   String   @id @db.Char(64)
+  fingerprint String  @db.Char(64)
+  revision   Int      @default(1)
+  postId     Int      @unique
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Restrict)
+  decision   String   @default("pending") @db.VarChar(16)
+  reviewer   String?  @db.VarChar(80)
+  decidedAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@map("editorial_imports")
 }

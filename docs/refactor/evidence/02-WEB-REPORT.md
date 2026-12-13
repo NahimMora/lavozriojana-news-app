@@ -1,3 +1,8 @@
+# MEDIUM · 12/12/2026
+
+## MEDIUM · rama aislada, integración bloqueada
+[Informe](02-WEB-REPORT.md) · [Resultados](02-WEB-RESULTS.json) · [Traspaso](02-HANDOFF.md) · [Revisión](01-WEB-AUDIT.md). Se conserva el corte anterior como histórico. LOW pendiente de autorización.
+
 ﻿
 ## M1 · proteger confirmaciones, canales, caché y datos públicos
 
@@ -14,3 +19,11 @@ En el componente Sources de React con CSS real, texto sintético sin espacios y 
 ## M1.1 · exigir confirmación de identidad y fecha del CMS
 
 Se quitó el detalle interno de excepción de POST y PATCH privados. La respuesta de éxito conserva el post con metadata para la verificación del emisor, la API pública la omite. npm test 69, typecheck y check.mjs OK. Revalidar con MySQL de prueba antes de integrar.
+
+## M4.2 · validar revisión e identidad en MySQL descartable
+
+13/12. Sustituye la limitación de M4. Docker Desktop sin motor. Se verificó firma de MySQL Community para Windows, suma del archivo oficial y escucha solo local. MySQL reportó 8.4.13. Se aplicaron las cuatro migraciones previas a lvr_qa, se creó autor y categoría de prueba y se restauró el dump en lvr_restore con cuatro filas de migraciones, una categoría y un autor. Se ejecutó prisma/qa/editorial-import.sql únicamente en lvr_qa. La tabla adicional queda fuera de migrate deploy y requiere decisión de HIGH antes de integrar. El cliente Prisma debe regenerarse.
+
+WEB_EDITORIAL_V1=false. POST /api/private/editorial con EDITORIAL_IMPORT_KEY solo recibe DRAFT. GET por externalId y PATCH de aprobación o rechazo exigen EDITORIAL_REVIEW_KEY y el voto necesita EDITORIAL_REVIEW_ACTOR de servidor. Ingreso, revisión y agregado usan claves distintas de al menos 32 caracteres, también diferentes de la clave general. WEB_STATS_V1 exige WEB_STATS_READ_KEY. No se activaron fuera de fixtures. No hay distribución. Revisión 1 inmutable, discrepancia 409, sin ediciones hasta que HIGH defina revisiones posteriores. La respuesta privada GET permite revisar el contenido sanitizado. Falta panel de revisión con sesiones individuales.
+
+npx prisma generate y validate, npm run typecheck, npm run lint, npm test 69 y check.mjs OK. LVR_MYSQL_QA=isolated node tests/editorial-qa.mjs con DATABASE_URL local. Se enfrentaron dos ingresos y dos revisores, una fila y una decisión. El error intencional de fuente de 300 caracteres revirtió post y etiqueta, el rechazo conservó DRAFT y las dos redirecciones apuntaron al destino final. El lector no puede usar estadísticas generales. Diez observaciones en el inicio contaron y la del límite final quedó fuera. La primera prueba de rutas falló por resolución ESM de next/server, corregida únicamente en loader de test. Categoría y autor ya participan de la transacción. Las rutas antiguas rechazan cambios a pilotos.

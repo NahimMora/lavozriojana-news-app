@@ -2,7 +2,18 @@ import crypto from 'node:crypto';
 import { jsonError } from '@/lib/http';
 
 export function isValidApiKey(request: Request) {
-  const expected = process.env.PRIVATE_API_KEY;
+  return matchesKey(request, process.env.PRIVATE_API_KEY);
+}
+
+export function hasScope(request: Request, scope: 'import' | 'review' | 'metrics') {
+  const keys = {import:process.env.EDITORIAL_IMPORT_KEY, review:process.env.EDITORIAL_REVIEW_KEY,
+    metrics:process.env.WEB_STATS_READ_KEY};
+  const key = keys[scope];
+  return !!key && key.length >= 32 && key !== process.env.PRIVATE_API_KEY &&
+    Object.values(keys).filter(k => k === key).length === 1 && matchesKey(request, key);
+}
+
+function matchesKey(request: Request, expected?: string) {
   const actual = request.headers.get('x-api-key') || '';
 
   if (!expected || !actual) return false;

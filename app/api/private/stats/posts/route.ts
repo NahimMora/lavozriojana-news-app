@@ -1,6 +1,6 @@
 import { week } from '@/lib/week';
 import { PostStatus } from '@prisma/client';
-import { requireApiKey } from '@/lib/auth';
+import { hasScope, requireApiKey } from '@/lib/auth';
 import { getPagination, jsonError, jsonOk } from '@/lib/http';
 import { publicPostInclude } from '@/lib/posts';
 import { prisma } from '@/lib/prisma';
@@ -8,12 +8,10 @@ import { prisma } from '@/lib/prisma';
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
-  const unauthorized = requireApiKey(request);
-  if (unauthorized) return unauthorized;
-
   const searchParams = new URL(request.url).searchParams;
   if (searchParams.has('aggregate')) {
     if (process.env.WEB_STATS_V1 !== 'true') return jsonError('Deshabilitado', 404);
+    if (!hasScope(request,'metrics')) return jsonError('Acceso denegado',403);
     const createdAt = week(searchParams, Date.now());
     if (!createdAt || searchParams.get('aggregate') !== 'week' || searchParams.has('id'))
       return jsonError('Ventana inválida');
@@ -29,6 +27,8 @@ export async function GET(request: Request) {
       return jsonError('Medición no disponible', 503);
     }
   }
+  const unauthorized = requireApiKey(request);
+  if (unauthorized) return unauthorized;
   const postId = Number(searchParams.get('id') || 0);
 
   if (postId) {
