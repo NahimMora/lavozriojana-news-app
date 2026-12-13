@@ -6,14 +6,7 @@ Build y migración están separados. Nunca confiar en que una compilación actua
 
 Guía para desplegar `La Voz Riojana` en Hostinger Business/Cloud con MySQL.
 
-> **Nota (2026-09-13)**: esta guía describe el flujo manual de "Node.js Web App"
-> con build command configurable (sección 3). El deploy real en uso es el
-> **auto-deploy por Git** de Hostinger (`hbuilds/`), que corre siempre y solo
-> `npm install && npm run build` — no tiene campo de build command. Por eso el
-> script `build` de `package.json` ya incluye `prisma migrate deploy` (ver
-> [README_INCIDENTE_2026-09-13_HOME_VACIA.md](./README_INCIDENTE_2026-09-13_HOME_VACIA.md)).
-> Si en algún momento se usa el flujo manual de esta guía, `npm run
-> prisma:deploy` en el build command de abajo queda redundante pero inofensivo.
+El proceso anterior de auto-deploy por Git no debe ejecutar DDL. Si el panel no permite una fase independiente autorizada, queda bloqueado el cambio de versión.
 
 ## 1. Subir a GitHub
 
@@ -50,12 +43,12 @@ DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"
 
 Recomendado:
 
-- Node.js: `20.x` o superior.
+- Node.js: `22.13.0` o superior.
 - App root: raíz del repositorio.
 - Build command:
 
 ```bash
-npm install && npm run prisma:deploy && npm run build
+npm ci && npm run build
 ```
 
 - Start command:

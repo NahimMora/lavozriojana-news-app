@@ -37,6 +37,21 @@ if(process.argv[2]==='c3'){
  await prisma.category.upsert({where:{slug:'sociedad'},create:{slug:'sociedad',name:'Sociedad'},update:{}});
  assert.equal(fingerprint(valid.article),valid.digest);
  for(const bad of invalid)await assert.rejects(importArticle(bad));
+ process.env.EDITORIAL_CONFIRM_KEY=randomUUID();
+ process.env.EDITORIAL_IMPORT_KEY=randomUUID();
+ process.env.RELEASE_SHA='a'.repeat(40);
+ const version=await loadTs('app/api/private/version/route.ts');
+ const checkVersion=key=>version.GET(new Request('https://example.org/api/private/version',
+     {headers:{'x-api-key':key}}));
+ assert.equal(checkVersion(process.env.EDITORIAL_IMPORT_KEY).status,403);
+ const response=checkVersion(process.env.EDITORIAL_CONFIRM_KEY);
+ assert.equal(response.status,200);
+ assert.match(response.headers.get('cache-control'),/no-store/);
+ assert.equal((await response.json()).data.sha,process.env.RELEASE_SHA);
+ const clash=unique(valid);
+ const contenders=await Promise.allSettled([clash,{...clash,externalId:randomUUID()}].map(x=>importArticle(x)));
+ assert.equal(contenders.filter(x=>x.status==='fulfilled').length,1);
+ assert.equal(await prisma.post.count({where:{sourceUrl:clash.article.sourceUrl}}),1);
  const a=unique(valid);
  const workers=await Promise.all([1,2].map(()=>promisify(execFile)(process.execPath,[process.argv[1],a.externalId])));
  const pair=workers.map(r=>JSON.parse(r.stdout.trim().split('\n').at(-1)));
