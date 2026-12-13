@@ -19,8 +19,12 @@ export function jsonError(message: string, status = 400, details?: unknown) {
 
 export function getPagination(url: string, defaults = { page: 1, perPage: 12 }) {
   const searchParams = new URL(url).searchParams;
-  const page = Math.max(1, Number(searchParams.get('page') || defaults.page));
-  const perPage = Math.min(50, Math.max(1, Number(searchParams.get('perPage') || defaults.perPage)));
+  const positive = (key:string, fallback:number, limit:number) => {
+    const n = Number(searchParams.get(key));
+    return Number.isSafeInteger(n) && n > 0 ? Math.min(limit,n) : fallback;
+  };
+  const page = positive('page',defaults.page,1000000);
+  const perPage = positive('perPage',defaults.perPage,50);
 
   return {
     page,
@@ -31,5 +35,5 @@ export function getPagination(url: string, defaults = { page: 1, perPage: 12 }) 
 
 export function parseNumericId(value: string) {
   const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
+  return /^\d+$/.test(value) && Number.isSafeInteger(id) && id > 0 && id <= 2147483647 ? id : null;
 }

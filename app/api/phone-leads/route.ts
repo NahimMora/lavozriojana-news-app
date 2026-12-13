@@ -27,8 +27,8 @@ export async function POST(request: Request) {
     });
 
     return jsonOk({ id: lead.id, status: 'active' }, { status: 201 });
-  } catch (error) {
-    return jsonError('Datos inválidos.', 400, error instanceof Error ? error.message : error);
+  } catch {
+    return jsonError('Datos inválidos.', 400);
   }
 }
 

@@ -42,7 +42,7 @@ export function BannerSquare({ banner, slot, className }: Props & { banner: Bann
       <div className="ad-frame">
         {banner.linkUrl ? (
           <a
-            href={`/api/banner-click/${banner.id}?to=${encodeURIComponent(banner.linkUrl)}`}
+            href={`/api/banner-click/${banner.id}`}
             rel="sponsored noopener"
             aria-label={`Publicidad: ${banner.altText || banner.name}`}
           >

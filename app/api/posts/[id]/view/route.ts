@@ -13,6 +13,10 @@ export async function POST(request: Request, { params }: Context) {
     return NextResponse.json({ ok: false, error: { message: 'ID invalido.' } }, { status: 400 });
   }
 
-  await recordPostView(id, request.headers).catch(() => null);
+  try {
+    await recordPostView(id, request.headers);
+  } catch {
+    return NextResponse.json({ok:false}, {status:503});
+  }
   return new NextResponse(null, { status: 204 });
 }

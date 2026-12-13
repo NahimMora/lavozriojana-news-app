@@ -36,8 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       prisma.post.findMany({
         where: publishedWhere,
         select: { slug: true, updatedAt: true },
-        orderBy: { publishedAt: 'desc' },
-        take: 5000
+        orderBy: [{ publishedAt: 'desc' }, {id:'desc'}],
+        take: 45001
       }),
       prisma.category.findMany({
         where: { isActive: true },
@@ -51,6 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       prisma.post.groupBy({ by: ['authorId'], where: publishedWhere, _max: { publishedAt: true } })
     ]);
 
+    if (posts.length > 45000 || posts.length + categories.length + authors.length + staticRoutes.length + 1 > 50000)
+      throw new Error('Se requiere particionar el sitemap');
     // A section or author page changes when a story is published in it.
     const categoryLatest = new Map(latestByCategory.map((row) => [row.categoryId, row._max.publishedAt]));
     const authorLatest = new Map(latestByAuthor.map((row) => [row.authorId, row._max.publishedAt]));
@@ -80,6 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
     ];
   } catch {
-    return [home, ...staticRoutes];
+    // Un error temporal no debe anunciar que todo el archivo desapareció.
+    throw new Error('Sitemap temporalmente no disponible');
   }
 }

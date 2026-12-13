@@ -231,9 +231,11 @@ export async function updatePost(id: number, input: PostPatchInput) {
         : input.publishedAt ||
           (input.status === PostStatus.PUBLISHED && !current.publishedAt ? new Date() : undefined);
 
+    const flagsOnly = Object.keys(input).every(k => ['isBreaking','isFeatured','editorialPriority'].includes(k));
     const updated = await tx.post.update({
       where: { id, updatedAt: current.updatedAt },
       data: {
+        ...(flagsOnly ? {updatedAt:current.updatedAt} : {}),
         ...(input.title ? { title: input.title } : {}),
         ...(nextSlug ? { slug: nextSlug } : {}),
         ...(input.excerpt ? { excerpt: input.excerpt } : {}),

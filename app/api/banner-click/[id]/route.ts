@@ -1,3 +1,5 @@
+import { isLikelyBot } from '@/lib/request';
+import { sourceLink } from '@/lib/editorial-output';
 import { NextResponse } from 'next/server';
 import { absoluteUrl } from '@/lib/site';
 import { parseNumericId } from '@/lib/http';
@@ -14,7 +16,12 @@ export async function GET(request: Request, { params }: Context) {
   if (!isDatabaseConfigured()) return NextResponse.redirect(fallback);
 
   const banner = await prisma.banner.findUnique({ where: { id } }).catch(() => null);
-  if (!banner?.linkUrl) return NextResponse.redirect(fallback);
+  const now = new Date();
+  if (!banner?.isActive || !sourceLink(banner.linkUrl) || (banner.startsAt && banner.startsAt > now) ||
+      (banner.endsAt && banner.endsAt < now)) return NextResponse.redirect(fallback);
+  const ua = request.headers.get('user-agent');
+  if (!ua || isLikelyBot(ua) || request.headers.get('purpose') === 'prefetch')
+    return NextResponse.redirect(banner.linkUrl);
 
   await prisma.banner
     .update({
@@ -23,7 +30,5 @@ export async function GET(request: Request, { params }: Context) {
     })
     .catch(() => null);
 
-  const requestedTarget = new URL(request.url).searchParams.get('to');
-  const target = requestedTarget && requestedTarget === banner.linkUrl ? requestedTarget : banner.linkUrl;
-  return NextResponse.redirect(target);
+  return NextResponse.redirect(banner.linkUrl);
 }
