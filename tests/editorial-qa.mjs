@@ -15,6 +15,7 @@ const {createPost,updatePost} = await loadTs('lib/post-mutations.ts');
 const {postCreateSchema} = await loadTs('lib/schemas.ts');
 const {getPostBySlug} = await loadTs('lib/posts.ts');
 const key = randomUUID();
+const synthetic = JSON.parse(readFileSync('docs/refactor/evidence/pilot.synthetic.json','utf8'));
 const draft = JSON.parse(readFileSync('docs/refactor/evidence/contract.json','utf8').replace(/^\uFEFF/,''));
 draft.metadata.externalId = key;
 draft.authorSlug = 'qa';
@@ -24,6 +25,9 @@ try {
   await assert.rejects(receive({...draft,status:'published'}));
   await assert.rejects(receive({...draft,sources:[]}));
   await assert.rejects(createPost(postCreateSchema.parse(draft)));
+  const pilot = await receive(synthetic);
+  assert.equal(pilot.status,'DRAFT');
+  assert.equal((await receive(synthetic)).id,pilot.id);
   const pair = await Promise.all([receive(draft),receive(draft)]);
   assert.equal(pair[0].id,pair[1].id);
   assert.deepEqual(pair.map(v=>v.replay).sort(),[false,true]);
