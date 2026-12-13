@@ -1,0 +1,59 @@
+{
+  "branch": "base/refactor-editorial-2026-12-m0",
+  "date": "2026-12-13",
+  "production": false,
+  "lowStarted": false,
+  "releaseReady": false,
+  "autoSource": "8dc6710faf5d8c340f14edb257d55da28b75075d",
+  "webSource": "22e952bc4cf03625fc86c053668d22b33c969af9",
+  "contractSha256": "79db799e62f5caeb19c2eeface322ca787fc4258cf8a9600fb1419968038895c",
+  "mysqlIntegration": "isolated-8.4.13",
+  "hostingSha": null,
+  "costUSD": null,
+  "base": "89adbf5",
+  "commits": [
+    "40461cd",
+    "fc8a209",
+    "909676f",
+    "dba0b40",
+    "36670ce",
+    "340eba0",
+    "30a1e09",
+    "22e952b"
+  ],
+  "tests": 69,
+  "typecheck": true,
+  "scrollWidth": {
+    "320": [
+      482,
+      320
+    ],
+    "360": [
+      482,
+      360
+    ],
+    "768": [
+      768,
+      768
+    ]
+  },
+  "review": {
+    "W01": "Transacción completa, identidad única solo piloto, dos revisores, rollback y redirecciones A→C. Falta garantía convencional.",
+    "W02": "Proyección explícita y serialización JSON-LD. Verificar alcance histórico y SSR.",
+    "W03": "Roles y cookie 900 s optativos. Parche Next 14.2.35. Falta salto soportado, identidades individuales y revisión HIGH.",
+    "W04": "Sitemap hasta 45000 y fallo explícito. Falta partición y verificación en Search Console.",
+    "W05": "H1 y JSON-LD alineados. Edición solo de flags conserva updatedAt. Pendiente fecha editorial independiente.",
+    "W06": "20 nuevas lecturas, 2 cotejos institucionales parciales. No prueba originalidad ni cumplimiento AdSense.",
+    "W07": "Dos solicitudes simultáneas, una vista. C3 semanal privado limitado por proceso. Falta prueba de carga y cobertura.",
+    "W08": "Clic valida banner vigente, filtra bots conocidos. Sin medición de visibilidad ni certificación de facturación.",
+    "W09": "Consentimiento explícito en API y default false solo en QA. Históricos intactos, política de retención a HIGH.",
+    "W10": "Borrador privado, preview y voto por revisión con claves distintas. Falta edición con revisión posterior y permisos de hosting.",
+    "W11": "Fuentes a 320/360/768 sin desborde en fixture. Falta página completa, zoom y lector.",
+    "W12": "Diferida nueva plataforma."
+  },
+  "ssrBuild": true,
+  "staticPages": 34,
+  "next": "14.2.35",
+  "sample": 20,
+  "appLint": true
+}

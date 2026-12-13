@@ -1,4 +1,7 @@
-﻿# WEB · HIGH · 12/12/2026
+## MEDIUM · rama aislada, integración bloqueada
+[Informe](02-WEB-REPORT.md) · [Resultados](02-WEB-RESULTS.json) · [Traspaso](02-HANDOFF.md) · [Revisión](01-WEB-AUDIT.md). Se conserva el corte anterior como histórico. LOW autorizado el 13/12. Se conserva el orden cronológico de la evidencia.
+
+# WEB · HIGH · 12/12/2026
 
 **Actualización del 12/12 · M0 completado para QA aislada.** [Conciliación y matriz M0](M0-WEB.md) · [Handoff vigente](01-WEB-HANDOFF.md). Las referencias HIGH siguientes son históricas. La rama de implementación es base/refactor-editorial-2026-12-m0.
 

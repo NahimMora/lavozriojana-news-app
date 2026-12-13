@@ -1,9 +1,9 @@
 # MEDIUM · 12/12/2026
 
 ## MEDIUM · rama aislada, integración bloqueada
-[Informe](02-WEB-REPORT.md) · [Resultados](02-WEB-RESULTS.json) · [Traspaso](02-HANDOFF.md) · [Revisión](01-WEB-AUDIT.md). Se conserva el corte anterior como histórico. LOW pendiente de autorización.
+[Informe](02-WEB-REPORT.md) · [Resultados](02-WEB-RESULTS.json) · [Traspaso](02-HANDOFF.md) · [Revisión](01-WEB-AUDIT.md). Se conserva el corte anterior como histórico. LOW autorizado el 13/12. Se conserva el orden cronológico de la evidencia.
 
-﻿
+
 ## M1 · proteger confirmaciones, canales, caché y datos públicos
 
 Desde 89adbf5. Transacción para post, etiquetas, redirección y fuentes, slug estable ante edición, proyección explícita de respuestas públicas y clave solo en memoria. npm test 69/69, check.mjs con marcadores privados y typecheck OK tras corregir inferencia de tupla. Sin DB. HIGH debe validar C2, permisos y transición a versión soportada de Next antes de habilitar. Revisar compatibilidad de consumidores de campos omitidos.
@@ -41,3 +41,7 @@ W04–09. Sitemap amplía el límite de 5000 a 45000 con error explícito si sup
 W03. Next 14.2.5 → 14.2.35 como parche compatible. La actualización mayor sigue a cargo de HIGH, no se afirma soporte ni cierre de seguridad. ADMIN_SESSION_ENABLED=false conserva la compatibilidad. En QA con true el panel usa cookie HttpOnly, Secure, SameSite Strict, válida 900 s, origen HTTPS exacto y secretos diferentes para rol, firma y API. Moderación solo accede al resumen y comentarios. Revisión requiere además WEB_EDITORIAL_V1, muestra texto y fuentes y decide sobre la huella vista. Prueba MySQL cubre origen, separación de roles, rotación de firma y borrado de cookie. Sesión sin estado, cerrar el navegador no revoca una copia antes de expirar. Rotar clave para invalidación anticipada. No sustituye identidad personal corporativa, usar un actor responsable por clave y no compartirla. Decidir política y versión soportada antes de integrar.
 
 npm test 69, lint y typecheck OK. npx --no-install next build con NEXT_TELEMETRY_DISABLED=1, sin script npm ni migraciones de build, DATABASE_URL de lvr_qa. Dos compilaciones OK, 34/34 páginas estáticas, ruta admin dinámica. Avisos de Browserslist desactualizada y edge. No se levantó el servidor de producción.
+
+## M1–M5 · Cierre MEDIUM y traspaso a LOW
+
+Build local 34/34 con base descartable. Ver [informe Python](https://github.com/NahimMora/news-auto-publisher-lavozriojana/blob/base/refactor-editorial-2026-12-m0/docs/refactor/evidence/02-MEDIUM-REPORT.md) y 02-WEB-RESULTS.json. Sin activación.

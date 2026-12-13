@@ -44,3 +44,20 @@ Todas confirmadas en código salvo hipótesis H. Abiertas para MEDIUM (M), dise�
 |W12 P3 H L|No hay evidencia de que otra plataforma de analítica mejore conversión|Diferir proveedor nuevo hasta demostrar hueco tras C3, costo y consentimiento|
 
 Sin sondeos ofensivos ni validación de explotación. Revisar dependencias y parches vigentes antes de cualquier entrega operativa.
+
+## MEDIUM · revisión sobre M0 sin despliegue
+
+|ID|Cambio y alcance pendiente|
+|---|---|
+|W01|Transacción completa, identidad única solo piloto, dos revisores, rollback y redirecciones A→C. Falta garantía convencional.|
+|W02|Proyección explícita y serialización JSON-LD. Verificar alcance histórico y SSR.|
+|W03|Roles y cookie 900 s optativos. Parche Next 14.2.35. Falta salto soportado, identidades individuales y revisión HIGH.|
+|W04|Sitemap hasta 45000 y fallo explícito. Falta partición y verificación en Search Console.|
+|W05|H1 y JSON-LD alineados. Edición solo de flags conserva updatedAt. Pendiente fecha editorial independiente.|
+|W06|20 nuevas lecturas, 2 cotejos institucionales parciales. No prueba originalidad ni cumplimiento AdSense.|
+|W07|Dos solicitudes simultáneas, una vista. C3 semanal privado limitado por proceso. Falta prueba de carga y cobertura.|
+|W08|Clic valida banner vigente, filtra bots conocidos. Sin medición de visibilidad ni certificación de facturación.|
+|W09|Consentimiento explícito en API y default false solo en QA. Históricos intactos, política de retención a HIGH.|
+|W10|Borrador privado, preview y voto por revisión con claves distintas. Falta edición con revisión posterior y permisos de hosting.|
+|W11|Fuentes a 320/360/768 sin desborde en fixture. Falta página completa, zoom y lector.|
+|W12|Diferida nueva plataforma.|
