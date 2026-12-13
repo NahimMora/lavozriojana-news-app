@@ -1,0 +1,54 @@
+﻿{
+  "schema": "web.high.1",
+  "asOf": "2026-12-12",
+  "method": "01-WEB-AUDIT.md",
+  "daysUTC": [
+    "2026-08-20",
+    "2026-10-15",
+    "2026-11-20",
+    "2026-12-10"
+  ],
+  "categories": [
+    "sociedad",
+    "policiales",
+    "economia",
+    "interior",
+    "espectaculos"
+  ],
+  "sample": {
+    "pages": 20,
+    "http200": 20,
+    "canonicalEqualsArchive": 20,
+    "oneH1": 20,
+    "containsNewsArticle": 20,
+    "pagesWithMissingAltAttribute": 0,
+    "oneSourceLink": 20,
+    "sourceBodyMatchesByUrl": 17,
+    "pairsByDay": [
+      5,
+      5,
+      4,
+      3
+    ]
+  },
+  "archiveProxy": {
+    "records": 9827,
+    "distinctUrls": 9823
+  },
+  "unknown": {
+    "indexed": null,
+    "organicClicks": null,
+    "sessions": null,
+    "views": null,
+    "readTime": null,
+    "UTM": null,
+    "WAjoin": null,
+    "LCP": null,
+    "INP": null,
+    "CLS": null,
+    "adViewability": null,
+    "AdSenseRejection": null,
+    "exactOriginalShare": null,
+    "revenue": null
+  }
+}
