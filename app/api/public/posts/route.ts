@@ -1,3 +1,4 @@
+import { publicProjection } from '@/lib/public-projection';
 import { PostStatus } from '@prisma/client';
 import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import { getPagination, jsonOk } from '@/lib/http';
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
       take: perPage
     }),
     prisma.post.count({ where })
-  ]).catch(() => [[], 0]);
+  ]).catch(() => [[], 0] as const);
 
-  return jsonOk({ items, pagination: { page, perPage, total } });
+  return jsonOk({ items: items.map(publicProjection), pagination: { page, perPage, total } });
 }

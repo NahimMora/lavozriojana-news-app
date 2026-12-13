@@ -19,8 +19,7 @@ export function AdminLiteClient() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('lvr_api_key');
-    if (stored) setApiKey(stored);
+    window.localStorage.removeItem('lvr_api_key');
   }, []);
 
   async function privateFetch(path: string, init?: RequestInit) {
@@ -39,7 +38,6 @@ export function AdminLiteClient() {
   async function loadData() {
     setMessage(null);
     try {
-      window.localStorage.setItem('lvr_api_key', apiKey);
       const [statsResponse, commentsResponse, postsResponse] = await Promise.all([
         privateFetch('/api/private/stats'),
         privateFetch('/api/private/comments?status=pending'),

@@ -21,3 +21,8 @@ const {sanitizeArticleHtml}=await loadTs('lib/sanitize.ts');
 assert.match(sanitizeArticleHtml(data.contentHtml),/lr-context/);
 assert.doesNotMatch(sanitizeArticleHtml('<table><tr><td>Dato</td></tr></table>'),/<table/);
 console.log('6 comprobaciones OK');
+
+const { publicProjection } = await loadTs('lib/public-projection.ts');
+const projected = publicProjection({title:'visible', metadata:{private:'oculto'}, author:{name:'visible', email:'oculto'}, comments:[{ip:'oculto'}]});
+assert.equal(projected.title,'visible');
+assert.equal(JSON.stringify(projected).includes('oculto'), false);
