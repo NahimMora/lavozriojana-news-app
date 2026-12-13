@@ -11,7 +11,33 @@ type Stats = {
   phoneLeads: number;
 };
 
-export function AdminLiteClient() {
+export function AdminLiteClient({sessions=false}: {sessions?:boolean}) {
+  const [role,setRole] = useState('moderator');
+  const [externalId,setExternalId] = useState('');
+  const [draft,setDraft] = useState<null | {title:string;content:string;decision:string;
+    revision:number;fingerprint:string;sources:{name:string;url:string}[];
+    metadata:{externalId:string;editorialV1:{method:string;limits:string;dataset:string}}}>(null);
+
+  async function action(body:object) {
+    const result = await fetch('/api/admin-lite',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body),cache:'no-store'});
+    if (!result.ok) throw new Error('Acceso o revisión no válidos');
+    return (await result.json()).data;
+  }
+
+  function clearData() {
+    setStats(null);setPosts([]);setComments([]);setDraft(null);setMessage(null);setApiKey('');
+  }
+
+  async function vote(decision:'approved'|'rejected') {
+    if (!draft || !window.confirm(decision==='approved' ? '¿Aprobar y publicar en el CMS esta revisión?' : '¿Rechazar esta revisión?')) return;
+    try {
+      const result = await action({action:'vote',vote:{externalId:draft.metadata.externalId,
+        fingerprint:draft.fingerprint,revision:draft.revision,decision}});
+      setDraft(null);setMessage('Estado registrado en el CMS · '+result.status);
+    } catch { setDraft(null);setMessage('Verificá la revisión antes de volver a decidir.'); }
+  }
+
   const [apiKey, setApiKey] = useState('');
   const [stats, setStats] = useState<Stats | null>(null);
   const [comments, setComments] = useState<any[]>([]);
@@ -19,7 +45,7 @@ export function AdminLiteClient() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    window.localStorage.removeItem('lvr_api_key');
+    try { window.localStorage.removeItem('lvr_api_key'); } catch { /* Almacenamiento deshabilitado. */ }
   }, []);
 
   async function privateFetch(path: string, init?: RequestInit) {
@@ -38,6 +64,20 @@ export function AdminLiteClient() {
   async function loadData() {
     setMessage(null);
     try {
+      if (sessions) {
+        if (apiKey) {
+          await action({action:'login',role,secret:apiKey});
+          setApiKey('');
+        }
+        if (role==='reviewer') {
+          setDraft(null);
+          setDraft(await action({action:'preview',externalId}));
+        } else {
+          const overview = await action({action:'overview'});
+          setPosts(overview.posts);setStats(overview.stats);setComments(overview.comments);
+        }
+        return;
+      }
       const [statsResponse, commentsResponse, postsResponse] = await Promise.all([
         privateFetch('/api/private/stats'),
         privateFetch('/api/private/comments?status=pending'),
@@ -47,12 +87,17 @@ export function AdminLiteClient() {
       setComments(commentsResponse.data.items);
       setPosts(postsResponse.data.items);
     } catch {
-      setMessage('No se pudieron cargar los datos. Revisá la API key.');
+      clearData();setMessage('Revisá el acceso y los datos de la consulta.');
     }
   }
 
   async function moderateComment(id: number, status: 'approved' | 'rejected') {
     try {
+      if (sessions) {
+        await action({action:'moderate',id,status:status.toUpperCase()});
+        await loadData();
+        return;
+      }
       await privateFetch(`/api/private/comments/${id}`, {
         method: 'PATCH',
         body: JSON.stringify({ status })
@@ -67,15 +112,35 @@ export function AdminLiteClient() {
     <div>
       <div className="form-panel" style={{ marginBottom: 20 }}>
         <label>
-          API key privada
+          {sessions ? 'Clave del rol para iniciar sesión' : 'API key privada'}
           <input value={apiKey} onChange={(event) => setApiKey(event.target.value)} type="password" />
         </label>
+        {sessions && <>
+          <label>Rol<select value={role} onChange={e=>{clearData();setRole(e.target.value);}}>
+            <option value="moderator">Moderación</option><option value="reviewer">Revisión editorial</option>
+          </select></label>
+          {role==='reviewer' && <label>ID del borrador<input value={externalId} onChange={e=>{setDraft(null);setExternalId(e.target.value);}} /></label>}
+          <button type="button" className="share-button" onClick={async()=>{
+            clearData();try {await action({action:'logout'});} catch {setMessage('Cierre de sesión sin confirmar.');}
+          }}>Cerrar sesión</button>
+        </>}
         <button className="button" onClick={loadData} type="button" style={{ marginTop: 12 }}>
           Cargar administración
         </button>
         {message && <p>{message}</p>}
       </div>
 
+      {draft && <section aria-label="Revisión del borrador">
+        <h2>{draft.title}</h2><p>{draft.content}</p>
+        <h3>{draft.metadata.editorialV1.dataset}</h3>
+        <p>{draft.metadata.editorialV1.method}</p><p>{draft.metadata.editorialV1.limits}</p>
+        {draft.sources.map((s,i)=><p key={i}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></p>)}
+        <p>Revisión {draft.revision} · {draft.decision}</p>
+        {draft.decision==='pending' && <>
+          <button type="button" className="button" onClick={()=>vote('approved')}>Aprobar y publicar</button>
+          <button type="button" className="share-button" onClick={()=>vote('rejected')}>Rechazar</button>
+        </>}
+      </section>}
       {stats && (
         <div className="admin-grid">
           {Object.entries(stats).map(([key, value]) => (

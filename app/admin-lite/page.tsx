@@ -13,9 +13,9 @@ export default function AdminLitePage() {
       <h1 className="section-title">Admin Lite</h1>
       <p className="muted">
         Zona mínima para ver estadísticas, posts recientes y moderar comentarios. Los datos privados solo cargan con
-        una API key válida.
+        credenciales válidas.
       </p>
-      <AdminLiteClient />
+      <AdminLiteClient sessions={process.env.ADMIN_SESSION_ENABLED === 'true'} />
     </div>
   );
 }

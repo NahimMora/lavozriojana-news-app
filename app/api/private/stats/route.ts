@@ -16,7 +16,7 @@ export async function GET(request: Request) {
       prisma.post.aggregate({ _sum: { viewCount: true } }),
       prisma.comment.count({ where: { status: 'PENDING' } }),
       prisma.banner.count({ where: { isActive: true } }),
-      prisma.phoneLead.count({ where: { status: 'ACTIVE' } }),
+      prisma.phoneLead.count({ where: { status: 'ACTIVE', consent: true } }),
       prisma.contactMessage.count({ where: { status: 'NEW' } })
     ]);
 

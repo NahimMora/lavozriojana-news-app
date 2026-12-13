@@ -100,6 +100,29 @@ try {
   assert.equal((await editorial.POST(req(path,ingress,'POST',{...draft,title:'Diferente titular'}))).status,409);
   assert.equal((await editorial.PATCH(req(path,ingress,'PATCH',vote))).status,403);
   assert.equal((await editorial.POST(req(path,ingress,'POST',{big:'x'.repeat(262144)}))).status,413);
+  const admin = await loadTs('app/api/admin-lite/route.ts');
+  const origin = 'https://example.org';
+  const mod = randomUUID(), review = randomUUID();
+  const panel = (data,cookie='',host=origin) => admin.POST(new Request(origin+'/api/admin-lite',{
+    method:'POST',headers:{'content-type':'application/json',origin:host,cookie},body:JSON.stringify(data)}));
+  Object.assign(process.env,{ADMIN_SESSION_ENABLED:'false',ADMIN_SESSION_SECRET:randomUUID(),
+    ADMIN_MODERATION_SECRET:mod,ADMIN_REVIEW_SECRET:review,ADMIN_ORIGIN:origin});
+  const login = {action:'login',role:'moderator',secret:mod};
+  assert.equal((await panel(login)).status,404);
+  process.env.ADMIN_SESSION_ENABLED='true';
+  assert.equal((await panel(login,'','https://other.example')).status,403);
+  assert.equal((await panel({...login,secret:review})).status,403);
+  const cookie = (await panel(login)).headers.get('set-cookie');
+  for(const attr of ['HttpOnly','Secure','SameSite=strict','Max-Age=900']) assert.ok(cookie.toLowerCase().includes(attr.toLowerCase()));
+  const moderator = cookie.split(';')[0];
+  assert.equal((await panel({action:'overview'},moderator)).status,200);
+  assert.equal((await panel({action:'preview',externalId:key},moderator)).status,403);
+  const session = (await panel({...login,role:'reviewer',secret:review})).headers.get('set-cookie').split(';')[0];
+  assert.equal((await panel({action:'overview'},session)).status,403);
+  assert.equal((await panel({action:'preview',externalId:key},session)).status,200);
+  assert.ok((await panel({action:'logout'},session)).headers.get('set-cookie').includes('Max-Age=0'));
+  process.env.ADMIN_SESSION_SECRET=randomUUID();
+  assert.equal((await panel({action:'overview'},moderator)).status,401);
   const from = new Date('2026-11-30T03:00:00Z'), to = new Date('2026-12-07T03:00:00Z');
   const query = 'api/private/stats/posts?aggregate=week&from=2026-11-30T00:00:00-03:00&to=2026-12-07T00:00:00-03:00';
   assert.equal((await stats.GET(req(query,reader))).status,404);
