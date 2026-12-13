@@ -4,6 +4,7 @@ import {prisma} from '@/lib/prisma';
 import {insertPost,revisePost} from '@/lib/post-mutations';
 import {Conflict} from '@/lib/editorial-review';
 import {postCreateSchema,pilotSchema} from '@/lib/schemas';
+import {guideSchema} from '@/lib/guide';
 import {sourceLink} from '@/lib/editorial-output';
 
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
@@ -47,9 +48,10 @@ export async function importArticle(raw:unknown,actor='import',note?:string){
   const {article,externalId,revision,digest,expectedRevision,reason}=body;
   const id=identity(externalId);
   if(fingerprint(article)!==digest||expectedRevision!==revision-1||(reason==='initial')!==(revision===1))throw new Conflict();
-  const meta=z.object({editorialV1:pilotSchema.optional()}).strict().parse(article.metadata||{});
+  const meta=z.object({editorialV1:pilotSchema.optional(),guide:guideSchema.optional()}).strict().parse(article.metadata||{});
   const draft=!!meta.editorialV1;
   const input=postCreateSchema.strict().parse(article);
+  if(meta.guide&&!input.sources?.some(s=>s.url===meta.guide?.url))throw new Conflict();
   if(input.publishedAt||input.slug||input.status!==(draft?'DRAFT':'PUBLISHED')||
      !input.sourceUrl||!sourceLink(input.sourceUrl)||!input.sourceUrl.startsWith('https://')||
      input.sources?.some(s=>!sourceLink(s.url)||!s.url.startsWith('https://'))||
@@ -70,6 +72,7 @@ export async function importArticle(raw:unknown,actor='import',note?:string){
         await tx.editorialImport.create({data:{identity:id,fingerprint:digest,postId:post.id,decision:draft?'pending':'approved'}});
       }else{
         if(current.revision!==expectedRevision||current.post.status!==input.status||
+           (current.post.status==='PUBLISHED' && draft)||
            current.post.sourceUrl!==input.sourceUrl||current.fingerprint===digest)throw new Conflict();
         const claim=await tx.editorialImport.updateMany({where:{identity:id,revision:expectedRevision,
           fingerprint:current.fingerprint,decision:current.decision},data:{revision,fingerprint:digest,

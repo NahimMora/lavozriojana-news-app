@@ -12,6 +12,8 @@ import { Breadcrumbs } from '@/components/news/Breadcrumbs';
 import { PostCard } from '@/components/news/PostCard';
 import { PostViewTracker } from '@/components/news/PostViewTracker';
 import { ShareLinks } from '@/components/news/ShareLinks';
+import {SideThumbnail} from '@/components/news/SideThumbnail';
+import {Evidence} from '@/components/news/Evidence';
 import { Sources } from '@/components/news/Sources';
 import { StoryTimeline } from '@/components/news/StoryTimeline';
 import { UpdateNotice } from '@/components/news/UpdateNotice';
@@ -259,11 +261,11 @@ export default async function NewsPage({ params }: Props) {
                 <time className="article-byline-meta" dateTime={post.publishedAt?.toISOString()}>
                   {formatDate(post.publishedAt)}
                 </time>
-                {post.updatedAt && (
+                {post.editorialAt && (
                   <>
                     <span className="article-byline-sep">·</span>
                     <span className="article-byline-meta">
-                      Act: {formatDateTime(post.updatedAt)}
+                      Act: {formatDateTime(post.editorialAt)}
                     </span>
                   </>
                 )}
@@ -314,6 +316,8 @@ export default async function NewsPage({ params }: Props) {
             </figure>
 
             {/* Article body */}
+            {process.env.EDITORIAL_BLOCKS_ENABLED==='true' &&
+              <Evidence metadata={post.metadata} sources={post.sources}/>}
             <ArticleBody html={bodyParts.beforeHtml} />
 
             {bodyParts.beforeHtml && bodyParts.afterHtml && (
@@ -439,7 +443,7 @@ export default async function NewsPage({ params }: Props) {
                     </div>
                     {item.mainImageUrl && (
                       <a href={`/noticias/${item.slug}`} className="sidebar-hi-thumb" aria-hidden="true" tabIndex={-1}>
-                        <Image src={item.mainImageUrl} alt="" fill sizes="62px" />
+                        <SideThumbnail src={item.mainImageUrl}/>
                       </a>
                     )}
                   </article>

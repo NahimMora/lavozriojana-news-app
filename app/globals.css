@@ -2145,3 +2145,32 @@ a.story-timeline-title:hover { color: var(--blue); text-decoration: underline; t
 @media (prefers-contrast: more) {
   :root { --muted:#424852; --muted-2:#424852; --border:#9a9fa7; }
 }
+
+.local-evidence {margin:1.8rem 0;padding:clamp(16px,4vw,32px);border-top:5px solid #a71c34;background:#f3f6f9;color:#112339;overflow-wrap:anywhere;font:1.08rem/1.55 system-ui}
+.local-evidence span {font-size:.85rem;letter-spacing:.09em;font-weight:800;color:#902039}
+.local-evidence h2 {font:700 clamp(1.55rem,3vw,2rem)/1.12 Georgia,serif;margin:.55rem 0 1rem}
+.local-evidence p,.local-evidence ol {margin:1rem 0}
+.local-evidence ol {list-style:decimal;padding-left:1.6em}
+.local-evidence li {padding:.6em 0;border-bottom:1px solid #aab9c9}
+.local-evidence li::marker {font-weight:800;color:#902039}
+.local-evidence a {text-decoration:underline;color:#164986}
+.local-evidence a:focus-visible {outline:3px solid #164986;outline-offset:3px}
+.local-evidence table {width:100%;table-layout:fixed;border-collapse:collapse}
+.local-evidence caption {text-align:left;font-size:.9em;margin:.7em 0}
+.local-evidence :is(th,td) {text-align:left;border-bottom:1px solid #aab9c9;padding:.4em 0}
+.local-evidence tr>*:last-child {text-align:right;width:36%}
+.local-evidence strong {font-size:1.45rem}
+.local-scale {background:#cdd6e1;margin:.5rem 0}
+.local-scale div {height:16px;background:#a71c34}
+
+.sidebar-connect {grid-template-columns:minmax(0,1fr);min-width:0}
+.sidebar-connect .sidebar-wa-btn {white-space:normal;min-width:0;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.sidebar-connect .sidebar-connect-row {flex-wrap:wrap}
+.sidebar-connect .sidebar-connect-title,footer a {min-width:0;overflow-wrap:anywhere}
+footer :is(ul,li,section,div) {min-width:0}
+
+.image-unavailable {display:grid;place-items:center;width:100%;height:100%;background:#132840;color:#fff;font-size:14px;font-weight:800}
+
+.news-article .section-title {white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;min-width:0}
+.news-article .author-box-body,.news-article .sidebar {min-width:0;overflow-wrap:anywhere}
+.site-footer :is(.footer-heading,.footer-cookie-btn) {max-width:100%;white-space:normal;overflow-wrap:anywhere}
