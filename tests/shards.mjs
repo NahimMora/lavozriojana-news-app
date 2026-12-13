@@ -19,3 +19,6 @@ const audit=candidates(sample,()=>10);
 assert.equal(audit.pairs.length,1);
 assert.ok(audit.comparisons<13*sample.length);
 console.log('4 cortes y comparaciones',audit.comparisons);
+
+const {postPatchSchema}=await loadTs('lib/schemas.ts');
+assert.deepEqual(postPatchSchema.parse({isFeatured:true}),{isFeatured:true});

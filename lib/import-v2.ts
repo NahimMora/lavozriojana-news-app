@@ -68,6 +68,9 @@ export async function importArticle(raw:unknown,actor='import',note?:string){
         if(expectedRevision||await tx.post.findFirst({where:{OR:[
           {metadata:{path:'$.externalId',equals:externalId}},{sourceUrl:input.sourceUrl}
         ]},select:{id:true}}))throw new Conflict();
+        const source=new URL(input.sourceUrl!);
+        source.hash='';
+        await tx.importOrigin.create({data:{source:hash(source.toString()),identity:id}});
         const post=await insertPost(tx,data);
         await tx.editorialImport.create({data:{identity:id,fingerprint:digest,postId:post.id,decision:draft?'pending':'approved'}});
       }else{
@@ -87,6 +90,7 @@ export async function importArticle(raw:unknown,actor='import',note?:string){
   }catch(error){
     const existing=await result(true);
     if(existing.data)return existing;
+    if(error && typeof error==='object' && 'code' in error && error.code==='P2002')throw new Conflict();
     throw error;
   }
 }

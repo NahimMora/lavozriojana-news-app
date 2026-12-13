@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: Context) {
   }
 
   try {
-    await recordPostView(id, request.headers);
+    if(request.headers.get('x-lvr-analytics')==='yes')await recordPostView(id, request.headers);
   } catch {
     return NextResponse.json({ok:false}, {status:503});
   }

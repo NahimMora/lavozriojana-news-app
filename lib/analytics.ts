@@ -22,7 +22,9 @@ export async function recordPostView(postId: number, headers: Headers) {
       select:{id:true}
     });
     if (recent) return false;
-    await tx.pageView.create({data:{postId,ipHash,userAgentHash}});
+    const source=headers.get('x-lvr-source')||'';
+    const trafficSource=headers.get('x-lvr-analytics')==='yes'&&['instagram','facebook','whatsapp'].includes(source)?source:null;
+    await tx.pageView.create({data:{postId,ipHash,userAgentHash,trafficSource}});
     await tx.$executeRaw`UPDATE posts SET viewCount = viewCount + 1 WHERE id = ${postId}`;
     return true;
   });

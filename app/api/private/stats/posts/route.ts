@@ -14,13 +14,15 @@ export async function GET(request: Request) {
   if (searchParams.has('aggregate')) {
     if (process.env.WEB_STATS_V1 !== 'true') return jsonError('Deshabilitado', 404);
     if (!hasScope(request,'metrics')) return jsonError('Acceso denegado',403);
+    const v2=searchParams.get('aggregate')==='week2';
     const createdAt = week(searchParams, Date.now());
-    if (!createdAt || searchParams.get('aggregate') !== 'week' || searchParams.getAll('aggregate').length!==1 || Array.from(searchParams.keys()).some(k=>!['from','to','aggregate'].includes(k)))
+    if (!createdAt || (!v2&&searchParams.get('aggregate') !== 'week') || searchParams.getAll('aggregate').length!==1 || Array.from(searchParams.keys()).some(k=>!['from','to','aggregate'].includes(k)))
       return jsonError('Ventana inválida');
     if (!allowed(Date.now())) return jsonError('Límite de consultas',429);
     try {
       const count = await prisma.pageView.count({ where: { createdAt } });
-      return jsonOk({v:1, from:searchParams.get('from'), to:searchParams.get('to'),
+      return jsonOk({v:1,...(v2?{contract:'C3.2',unit:'rows',interval:'[from,to)',coverage:'unknown',denominator:'observed_rows',
+        missing:{sessions:'unavailable',waClicks:'unavailable'}}:{}), from:searchParams.get('from'), to:searchParams.get('to'),
         zone:'America/Argentina/La_Rioja', generatedAt:new Date().toISOString(),
         source:'PageView', method:'rows_v1', eligible:null, observed:null,
         views:count >= 10 ? count : null, sessions:null, waClicks:null,

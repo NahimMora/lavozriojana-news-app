@@ -263,6 +263,7 @@ model PhoneLead {
 }
 
 model PageView {
+  trafficSource String? @db.VarChar(16)
   id            Int      @id @default(autoincrement())
   postId        Int
   ipHash        String?  @db.VarChar(128)
@@ -342,4 +343,10 @@ model ImportRevision {
   createdAt DateTime @default(now())
   @@id([identity,revision])
   @@map("import_revisions")
+}
+
+model ImportOrigin {
+  source String @id @db.Char(64)
+  identity String @unique @db.Char(64)
+  @@map("import_origins")
 }

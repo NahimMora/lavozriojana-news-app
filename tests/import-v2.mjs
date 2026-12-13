@@ -16,7 +16,13 @@ const unique=(obj,id=randomUUID())=>{
   const article={...obj.article,title:obj.article.title+' '+id,sourceUrl:'https://example.org/'+id};
   return {...obj,externalId:id,article,digest:fingerprint(article)};
 };
-if(process.argv[2]==='request'){
+if(process.argv[2]==='c3'){
+ const {GET}=await loadTs('app/api/private/stats/posts/route.ts');
+ const {params}=JSON.parse(readFileSync(0,'utf8'));
+ const res=await GET(new Request('https://example.org/api/private/stats/posts?'+new URLSearchParams(params),
+    {headers:{'x-api-key':process.env.WEB_STATS_READ_KEY}}));
+ console.log(JSON.stringify([res.status,await res.json()]));
+}else if(process.argv[2]==='request'){
  const {POST}=await loadTs('app/api/private/import-v2/route.ts');
  const json=JSON.parse(readFileSync(0,'utf8'));
  const key=json.article?process.env.EDITORIAL_IMPORT_KEY:process.env.EDITORIAL_CONFIRM_KEY;
@@ -37,6 +43,7 @@ if(process.argv[2]==='request'){
  assert.deepEqual(pair.map(x=>x.replay).sort(),[false,true]);
  assert.equal(pair[0].data.id,pair[1].data.id);
  assert.equal(await prisma.post.count({where:{sourceUrl:a.article.sourceUrl}}),1);
+ await assert.rejects(importArticle({...a,externalId:randomUUID()}));
  const item=await confirm(proof(a));
  assert.equal(item.id,pair[0].data.id);
  const article={...a.article,title:'La actividad se postergó'};

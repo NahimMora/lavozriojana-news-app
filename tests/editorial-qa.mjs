@@ -135,6 +135,13 @@ try {
   await prisma.pageView.createMany({data:[...Array(10).fill(from),to].map(createdAt=>({createdAt,postId:old.id}))});
   const payload = await (await stats.GET(req(query,reader))).json();
   assert.equal(payload.data.views,prior+10);
+  assert.equal((await stats.GET(req(query+'&unknown=1',reader))).status,400);
+  const v2=await stats.GET(req(query.replace('week','week2'),reader));
+  const next=(await v2.json()).data;
+  assert.equal(next.contract,'C3.2');
+  assert.deepEqual(next.rows,[]);
+  assert.equal(next.views,prior+10);
+  assert.equal(next.sessions,null);
   assert.equal(payload.data.sessions,null);
   assert.deepEqual(payload.data.rows,[]);
   assert.equal((await stats.GET(req('api/private/stats/posts',reader))).status,401);
