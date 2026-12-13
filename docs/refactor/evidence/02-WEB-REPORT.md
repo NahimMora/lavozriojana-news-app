@@ -10,3 +10,7 @@ Python y web comparten contract.json sin cambios. Antes metadata aceptaba denomi
 ## M5 · probar variantes, diversidad de tomas y lectura móvil
 
 En el componente Sources de React con CSS real, texto sintético sin espacios y raíz 20 px, scrollWidth pasó de 482 a 320/360 en ambos anchos móviles, estable 768. [Antes](antes.png) · [Después](despues.png). node docs/refactor/evidence/mobile.mjs <ruta a chrome-headless-shell>. Captura de foco programático y comparación CSS sin arrancar Next. No mide el sitio completo. Se unifica titular H1 y NewsArticle, se escapa JSON-LD, se filtran enlaces de fuentes y se elimina el calificativo «verificadas» sin respaldo. HTML vacío tras sanitización se rechaza en mutaciones. Comprobar compatibilidad de notas solo multimedia antes de adoptar. typecheck, npm test 69 y check.mjs OK.
+
+## M1.1 · exigir confirmación de identidad y fecha del CMS
+
+Se quitó el detalle interno de excepción de POST y PATCH privados. La respuesta de éxito conserva el post con metadata para la verificación del emisor, la API pública la omite. npm test 69, typecheck y check.mjs OK. Revalidar con MySQL de prueba antes de integrar.

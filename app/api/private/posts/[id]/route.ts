@@ -37,8 +37,8 @@ export async function PATCH(request: Request, { params }: Context) {
     const input = postPatchSchema.parse(await request.json());
     const post = await updatePost(id, input);
     return jsonOk(post);
-  } catch (error) {
-    return jsonError('No se pudo actualizar la noticia.', 400, error instanceof Error ? error.message : error);
+  } catch {
+    return jsonError('No se pudo actualizar la noticia.', 400);
   }
 }
 

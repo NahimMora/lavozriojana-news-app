@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     const input = postCreateSchema.parse(await request.json());
     const post = await createPost(input);
     return jsonOk(post, { status: 201 });
-  } catch (error) {
-    return jsonError('No se pudo crear la noticia.', 400, error instanceof Error ? error.message : error);
+  } catch {
+    return jsonError('No se pudo crear la noticia.', 400);
   }
 }
