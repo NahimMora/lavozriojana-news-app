@@ -1,5 +1,10 @@
 ﻿# WEB → MEDIUM · pendiente de aprobación
 
+## Actualización M0 · 12/12/2026
+
+- [x] Código web conciliado para pruebas aisladas. [M0 y revisión W01–12](M0-WEB.md). Usar base/refactor-editorial-2026-12-m0 en ambos repositorios. Árbol web de c89d0f3 y emisor de 1df831e, más evidencia M0. Evitar empezar desde las ramas de documentación. MEDIUM sigue pendiente de autorización.
+- [ ] Antes de integración operativa comprobar SHA real en el hosting, aún sin verificar. W01–03 siguen P0. Coordinar con [handoff actualizado](https://github.com/NahimMora/news-auto-publisher-lavozriojana/blob/base/refactor-editorial-2026-12-m0/docs/refactor/evidence/01-HANDOFF.md), en especial A09, A14, A16. El contrato C1–C3 y sus fixtures no cambian.
+
 - [ ] Confirmar HEAD, controles del hosting, despliegues externos y entorno MySQL descartable. No usar npm run build en host conectado. Leer W01–W12, C1–C3 y el [handoff Python](https://github.com/NahimMora/news-auto-publisher-lavozriojana/tree/docs/refactor-editorial-2026-12/docs/refactor/evidence/01-HANDOFF.md).
 - [ ] W02–03. Agregar proyecciones en lib/posts y rutas, sesiones de admin y pruebas de roles, origen, URLs, errores y límites. Preparar parche de dependencias contra avisos vigentes con rollback de lockfile y test SSR. No cambia claves.
 - [ ] W01, W10. Probar post-mutations, sanitización y state machine en DB aislada con rollback. Verificar fuente obligatoria según tipo, confirmación, idempotencia y redirección. Antes de schema, aprobar plan de respaldo y restauración con HIGH. Contrato idéntico en ambos commits. Nunca publicar para probar.

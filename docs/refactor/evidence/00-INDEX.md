@@ -1,5 +1,7 @@
 ﻿# WEB · HIGH · 12/12/2026
 
+**Actualización del 12/12 · M0 completado para QA aislada.** [Conciliación y matriz M0](M0-WEB.md) · [Handoff vigente](01-WEB-HANDOFF.md). Las referencias HIGH siguientes son históricas. La rama de implementación es base/refactor-editorial-2026-12-m0.
+
 Rama docs/refactor-editorial-2026-12. Corte 3b454a2, main de referencia 73487c5, evidencia 03013c5. [HEAD de trabajo](https://github.com/NahimMora/lavozriojana-news-app/commits/docs/refactor-editorial-2026-12) · [diferencias](https://github.com/NahimMora/lavozriojana-news-app/compare/main...docs/refactor-editorial-2026-12). Índice posterior al corte. Sin implementación, migración, merge ni despliegue.
 
 1. [Auditoría, muestra, fuentes y matriz](01-WEB-AUDIT.md) · [mapa de módulos](MODULES.md) · [medición](01-WEB-BASELINE.json)

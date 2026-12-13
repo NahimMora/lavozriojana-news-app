@@ -1,5 +1,7 @@
 ﻿# Web HIGH · diagnóstico al 12/12/2026
 
+> Corte original HIGH. Para la base conciliada, consultar [Conciliación y matriz M0](M0-WEB.md) · [Handoff vigente](01-WEB-HANDOFF.md).
+
 Base 3b454a2. Contra origin/main 73487c5 sólo difería la consigna. README y README_API describen MySQL/Prisma, R2, Hostinger y Admin Lite. El ajuste SEO e92d0ca ya trabajó OG, www, paginación y redirecciones. No repetirlo sin regresión. [Mapa de módulos](MODULES.md). App Router sirve portada, categorías, autores, búsqueda, nota, videos, servicios e institucionales. lib/posts consulta Prisma, lib/feed* consume material del autopublicador y comprueba publicaciones y event: antes de armar cronologías. Escritura privada separada de páginas, comentarios, contactos y estadísticas. No se observó workflow versionado de deploy. Configuración externa desconocida. package.json build ejecuta migrate deploy. No se ejecutó.
 
 ## Evidencia externa y originalidad
