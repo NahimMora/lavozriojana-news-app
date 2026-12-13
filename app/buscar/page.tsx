@@ -8,10 +8,10 @@ import { parsePageParam } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-type Props = { searchParams: { q?: string; page?: string } };
+type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 
-export function generateMetadata({ searchParams }: Props): Metadata {
-  const q = searchParams.q?.trim();
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const q = (await searchParams).q?.trim();
   return {
     title: q ? `Buscar: ${q}` : 'Buscar',
     alternates: { canonical: absoluteUrl('/buscar') },
@@ -30,8 +30,8 @@ const IconSearch = () => (
 );
 
 export default async function SearchPage({ searchParams }: Props) {
-  const q = (searchParams.q || '').trim();
-  const page = parsePageParam(searchParams.page);
+  const q = ((await searchParams).q || '').trim();
+  const page = parsePageParam((await searchParams).page);
   const perPage = 12;
   const result = q ? await searchPosts(q, page, perPage) : { posts: [], total: 0 };
 

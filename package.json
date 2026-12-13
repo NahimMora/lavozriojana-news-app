@@ -5,10 +5,10 @@
   "description": "Medio digital profesional La Voz Riojana para lavozriojana.com.",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && next build --webpack",
     "start": "next start -p ${PORT:-3000}",
     "start:win": "next start -p 3000",
-    "lint": "next lint",
+    "lint": "eslint app lib components",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/feed.test.mjs scripts/headline.test.mjs",
     "prisma:generate": "prisma generate",
@@ -22,24 +22,24 @@
     "content-audit": "node scripts/content-quality-audit.js"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.614.0",
+    "@aws-sdk/client-s3": "3.1189.0",
     "@prisma/client": "5.18.0",
-    "next": "14.2.35",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "sanitize-html": "2.13.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanitize-html": "2.18.2",
     "sharp": "^0.35.3",
-    "zod": "3.23.8"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "20.14.10",
-    "@types/react": "18.3.3",
-    "@types/react-dom": "18.3.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "@types/sanitize-html": "2.11.0",
     "autoprefixer": "10.4.19",
-    "eslint": "8.57.0",
-    "eslint-config-next": "14.2.5",
-    "postcss": "8.4.39",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.1",
+    "postcss": "8.5.35",
     "prisma": "5.18.0",
     "tailwindcss": "3.4.4",
     "typescript": "5.5.3"
@@ -48,6 +48,6 @@
     "seed": "node prisma/seed.js"
   },
   "engines": {
-    "node": ">=20.11.0"
+    "node": ">=22.13.0"
   }
 }

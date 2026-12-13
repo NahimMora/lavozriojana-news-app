@@ -21,7 +21,7 @@ export type ServiceIconName =
   | 'niebla'
   | 'termometro';
 
-const paths: Record<ServiceIconName, JSX.Element> = {
+const paths: Record<ServiceIconName, React.JSX.Element> = {
   alerta: <path d="M12 3 2.5 20h19L12 3Zm0 6v5m0 3v.5" />,
   dolar: <path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.4c0 4.6 9 2.6 9 7.2 0 2-1.9 3.4-4.5 3.4-2.4 0-4.2-1.1-4.8-2.8" />,
   pagos: <path d="M3 7h18v12H3zM3 11h18M7 15h4" />,

@@ -1,3 +1,7 @@
+# Cambio de release 04 · instrucciones anteriores en revisión
+
+Build y migración están separados. Nunca confiar en que una compilación actualice el esquema. Node 22.13 o superior compatible, instalación limpia desde lock y validación de variables privadas en el panel. No activar actualizaciones automáticas. Requerir copia restaurada, preflight y autorización independiente para migración y cambio de binario. Ver [dictamen](docs/refactor/evidence/high-final/FINAL-HIGH-REVIEW.md).
+
 # Deploy en Hostinger Node.js Web App
 
 Guía para desplegar `La Voz Riojana` en Hostinger Business/Cloud con MySQL.

@@ -5,7 +5,7 @@ import { z } from 'zod';
 const optionalUrl = z.string().url().max(500).optional().nullable();
 const optionalText = (max = 240) => z.string().trim().max(max).optional().nullable();
 const metadataSchema = z
-  .record(z.unknown())
+  .record(z.string(),z.unknown())
   .optional()
   .nullable()
   .transform((value) => value as Prisma.InputJsonObject | null | undefined);
@@ -100,7 +100,11 @@ export const postCreateSchema = z.object({
     .nullable()
 });
 
-export const postPatchSchema = postCreateSchema.partial();
+// Zod 4 también aplica defaults dentro de optional. Un PATCH no debe alterar flags ni estado ausentes.
+export const postPatchSchema = postCreateSchema.partial().extend({
+  status:postStatusSchema.optional(),isFeatured:z.boolean().optional(),isBreaking:z.boolean().optional(),
+  editorialPriority:z.number().int().min(0).max(1000).optional()
+});
 
 export const categorySchema = z.object({
   name: z.string().trim().min(2).max(120),

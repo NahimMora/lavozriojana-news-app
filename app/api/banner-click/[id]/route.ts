@@ -7,10 +7,10 @@ import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
 
-type Context = { params: { id: string } };
+type Context = { params: Promise<{ id: string }> };
 
 export async function GET(request: Request, { params }: Context) {
-  const id = parseNumericId(params.id);
+  const id = parseNumericId((await params).id);
   const fallback = absoluteUrl('/');
   if (!id) return NextResponse.redirect(fallback);
   if (!isDatabaseConfigured()) return NextResponse.redirect(fallback);

@@ -11,7 +11,7 @@ const key=z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
 const version=z.number().int().min(1).max(2147483647);
 const receipt=z.object({externalId:key,revision:version,digest:z.string().regex(/^[a-f0-9]{64}$/)}).strict();
 const envelope=receipt.extend({version:z.literal(2), expectedRevision:z.number().int().nonnegative(),
-  reason:z.enum(['initial','correction','update']),article:z.record(z.unknown())});
+  reason:z.enum(['initial','correction','update']),article:z.record(z.string(),z.unknown())});
 const identity=(id:string)=>hash('lvr:import:2:'+key.parse(id));
 
 // Solo enteros seguros y claves ASCII. Orden estable incluso con acentos en el valor.
@@ -42,7 +42,7 @@ export async function confirm(input:unknown){
   return {...q,version:2,id,status,slug,publishedAt,decision:item.decision,url:origin.origin+'/noticias/'+slug};
 }
 
-export async function importArticle(raw:unknown,actor='import'){
+export async function importArticle(raw:unknown,actor='import',note?:string){
   const body=envelope.parse(raw);
   const {article,externalId,revision,digest,expectedRevision,reason}=body;
   const id=identity(externalId);
@@ -77,7 +77,7 @@ export async function importArticle(raw:unknown,actor='import'){
         if(claim.count!==1)throw new Conflict();
         await revisePost(tx,current.postId,{...data,publishedAt:current.post.publishedAt},true);
       }
-      await tx.importRevision.create({data:{identity:id,revision,digest,actor,reason,payload:JSON.parse(normal(article))}});
+      await tx.importRevision.create({data:{identity:id,revision,digest,actor,reason:note||reason,payload:JSON.parse(normal(article))}});
       return false;
     });
     return result(replay);

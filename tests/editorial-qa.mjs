@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {loadTs} from './helpers/load-ts.mjs';
 
 const db = new URL(process.env.DATABASE_URL);
 assert.equal(db.protocol, 'mysql:');
-assert.equal(db.host, '127.0.0.1:49386');
+assert.equal(db.host, '127.0.0.1:49389');
 assert.equal(db.pathname, '/lvr_qa');
 assert.equal(db.search,'');
 assert.equal(process.env.LVR_MYSQL_QA,'isolated');
@@ -107,7 +107,9 @@ try {
     method:'POST',headers:{'content-type':'application/json',origin:host,cookie},body:JSON.stringify(data)}));
   Object.assign(process.env,{ADMIN_SESSION_ENABLED:'false',ADMIN_SESSION_SECRET:randomUUID(),
     ADMIN_MODERATION_SECRET:mod,ADMIN_REVIEW_SECRET:review,ADMIN_ORIGIN:origin});
-  const login = {action:'login',role:'moderator',secret:mod};
+  process.env.ADMIN_IDENTITIES_JSON=JSON.stringify([['qa-mod','moderator',mod],['qa-rev','reviewer',review]]
+    .map(([id,role,secret])=>({id,role,digest:createHash('sha256').update(secret).digest('hex')})));
+  const login = {action:'login',id:'qa-mod',role:'moderator',secret:mod};
   assert.equal((await panel(login)).status,404);
   process.env.ADMIN_SESSION_ENABLED='true';
   assert.equal((await panel(login,'','https://other.example')).status,403);
@@ -117,10 +119,11 @@ try {
   const moderator = cookie.split(';')[0];
   assert.equal((await panel({action:'overview'},moderator)).status,200);
   assert.equal((await panel({action:'preview',externalId:key},moderator)).status,403);
-  const session = (await panel({...login,role:'reviewer',secret:review})).headers.get('set-cookie').split(';')[0];
+  const session = (await panel({...login,id:'qa-rev',role:'reviewer',secret:review})).headers.get('set-cookie').split(';')[0];
   assert.equal((await panel({action:'overview'},session)).status,403);
   assert.equal((await panel({action:'preview',externalId:key},session)).status,200);
   assert.ok((await panel({action:'logout'},session)).headers.get('set-cookie').includes('Max-Age=0'));
+  assert.equal((await panel({action:'preview',externalId:key},session)).status,401);
   process.env.ADMIN_SESSION_SECRET=randomUUID();
   assert.equal((await panel({action:'overview'},moderator)).status,401);
   const from = new Date('2026-11-30T03:00:00Z'), to = new Date('2026-12-07T03:00:00Z');

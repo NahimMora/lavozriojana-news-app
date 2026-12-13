@@ -66,7 +66,7 @@ const newsUrl = z.unknown().transform((value, ctx) => {
   }
   return link;
 });
-const optionalNewsUrl = z.unknown().transform((value) => toNewsLink(value));
+const optionalNewsUrl = z.unknown().optional().transform((value) => toNewsLink(value));
 const externalUrl = z.unknown().transform((value, ctx) => {
   const url = safeExternalUrl(value);
   if (!url) {
@@ -75,7 +75,7 @@ const externalUrl = z.unknown().transform((value, ctx) => {
   }
   return url;
 });
-const optionalExternalUrl = z.unknown().transform((value) => safeExternalUrl(value));
+const optionalExternalUrl = z.unknown().optional().transform((value) => safeExternalUrl(value));
 
 /** Array whose invalid entries are dropped one by one. Not an array: empty. */
 function lenientArray<T extends z.ZodTypeAny>(item: T, max = 200) {
@@ -333,9 +333,9 @@ const videoSchema = z.object({
       }
       return link;
     }),
-    miniatura: z.unknown().transform((value) => toInstagramThumbnail(value)),
+    miniatura: z.unknown().optional().transform((value) => toInstagramThumbnail(value)),
     /* Signed mp4 of the Reel and when its signature expires (both null when there is none). */
-    video: z.unknown().transform((value) => toInstagramVideo(value)),
+    video: z.unknown().optional().transform((value) => toInstagramVideo(value)),
     video_vence: isoDateTime.optional().nullable().catch(null).transform((value) => value ?? null),
     tipo: optionalText(20)
   }),

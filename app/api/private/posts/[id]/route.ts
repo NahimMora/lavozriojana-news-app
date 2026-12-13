@@ -8,13 +8,13 @@ import { postPatchSchema } from '@/lib/schemas';
 
 export const runtime = 'nodejs';
 
-type Context = { params: { id: string } };
+type Context = { params: Promise<{ id: string }> };
 
 export async function GET(request: Request, { params }: Context) {
   const unauthorized = requireApiKey(request);
   if (unauthorized) return unauthorized;
 
-  const id = parseNumericId(params.id);
+  const id = parseNumericId((await params).id);
   if (!id) return jsonError('ID inválido.', 400);
 
   const post = await prisma.post.findUnique({
@@ -30,7 +30,7 @@ export async function PATCH(request: Request, { params }: Context) {
   const unauthorized = requireApiKey(request);
   if (unauthorized) return unauthorized;
 
-  const id = parseNumericId(params.id);
+  const id = parseNumericId((await params).id);
   if (!id) return jsonError('ID inválido.', 400);
 
   try {
@@ -46,12 +46,12 @@ export async function DELETE(request: Request, { params }: Context) {
   const unauthorized = requireApiKey(request);
   if (unauthorized) return unauthorized;
 
-  const id = parseNumericId(params.id);
+  const id = parseNumericId((await params).id);
   if (!id) return jsonError('ID inválido.', 400);
 
   const current = await prisma.post.findUnique({where:{id},select:{metadata:true}});
   const meta = current?.metadata;
-  if (meta && typeof meta === 'object' && 'editorialV1' in meta)
+  if (meta && typeof meta === 'object' && ('editorialV1' in meta || 'importV2' in meta))
     return jsonError('Requiere revisión editorial',409);
   const hard = new URL(request.url).searchParams.get('hard') === 'true';
   if (hard) {

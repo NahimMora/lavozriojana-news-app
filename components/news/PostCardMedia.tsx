@@ -83,7 +83,6 @@ export function CardImage({
     );
     observer.observe(frame);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoplayInView, post.videoUrl]);
 
   useEffect(() => {

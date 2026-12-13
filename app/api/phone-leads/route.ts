@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       data: {
         name: input.name ? sanitizePlainText(input.name, 120) : null,
         phone: input.phone,
-        consent: input.consent,
+        consent: input.consent, consentAt:new Date(), consentVersion:'web-2026-12',
         source: input.source ? sanitizePlainText(input.source, 240) : null
       }
     });

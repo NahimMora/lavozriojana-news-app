@@ -35,11 +35,11 @@ export const runtime = 'nodejs';
 export const revalidate = 60;
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPostBySlug(params.slug).catch(() => null);
+  const post = await getPostBySlug((await params).slug).catch(() => null);
   if (!post) return notFoundMetadata('Noticia no encontrada');
 
   const title = postDocumentTitle(post);
@@ -75,10 +75,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function NewsPage({ params }: Props) {
-  const post = await getPostBySlug(params.slug).catch(() => null);
+  const post = await getPostBySlug((await params).slug).catch(() => null);
 
   if (!post) {
-    const redirectRow = await prisma.redirect.findUnique({ where: { fromSlug: params.slug } }).catch(() => null);
+    const redirectRow = await prisma.redirect.findUnique({ where: { fromSlug: (await params).slug } }).catch(() => null);
     // 308: Google moves the old URL's ranking to the new one (a 307 would not).
     if (redirectRow) permanentRedirect(`/noticias/${redirectRow.toSlug}`);
     notFound();
@@ -99,7 +99,7 @@ export default async function NewsPage({ params }: Props) {
     eventKey ? getStoryTimeline(eventKey, post.id).catch(() => []) : Promise.resolve([]),
     getActualizacionesFeed(),
     eventKey ? getHistoriasFeed() : Promise.resolve(null),
-    getArticleVideos(params.slug, new Date())
+    getArticleVideos((await params).slug, new Date())
   ]);
 
   // Feeds name stories by URL: the CMS confirms they are published and gives

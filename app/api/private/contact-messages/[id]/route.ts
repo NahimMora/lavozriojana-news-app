@@ -5,12 +5,12 @@ import { contactMessagePatchSchema } from '@/lib/schemas';
 
 export const runtime = 'nodejs';
 
-type Context = { params: { id: string } };
+type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Context) {
   const unauthorized = requireApiKey(request);
   if (unauthorized) return unauthorized;
-  const id = parseNumericId(params.id);
+  const id = parseNumericId((await params).id);
   if (!id) return jsonError('ID inválido.', 400);
 
   try {

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     if (process.env.WEB_STATS_V1 !== 'true') return jsonError('Deshabilitado', 404);
     if (!hasScope(request,'metrics')) return jsonError('Acceso denegado',403);
     const createdAt = week(searchParams, Date.now());
-    if (!createdAt || searchParams.get('aggregate') !== 'week' || searchParams.has('id'))
+    if (!createdAt || searchParams.get('aggregate') !== 'week' || searchParams.getAll('aggregate').length!==1 || Array.from(searchParams.keys()).some(k=>!['from','to','aggregate'].includes(k)))
       return jsonError('Ventana inválida');
     if (!allowed(Date.now())) return jsonError('Límite de consultas',429);
     try {

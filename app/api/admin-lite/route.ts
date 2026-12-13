@@ -1,4 +1,4 @@
-import {randomBytes,createHmac,timingSafeEqual} from 'node:crypto';
+import {createHash,randomBytes,createHmac,timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
 import {jsonError,jsonOk} from '@/lib/http';
 import {prisma} from '@/lib/prisma';
@@ -10,7 +10,8 @@ export const dynamic = 'force-dynamic';
 const cookie = '__Host-lvr-admin';
 const attempts = limitWeeklyReads(20);
 const headers = {'Cache-Control':'private, no-store'};
-const roles = ['moderator','reviewer'] as const;
+import {vote,importArticle,fingerprint} from '@/lib/import-v2';
+const roles = ['moderator','reviewer','editor','reader'] as const;
 type Role = (typeof roles)[number];
 
 function same(left:string, right:string) {
@@ -18,26 +19,35 @@ function same(left:string, right:string) {
   return a.length === b.length && timingSafeEqual(a,b);
 }
 
-function secret(role:Role) {
-  const value = role === 'reviewer' ? process.env.ADMIN_REVIEW_SECRET : process.env.ADMIN_MODERATION_SECRET;
-  const keys = [process.env.ADMIN_REVIEW_SECRET,process.env.ADMIN_MODERATION_SECRET,
-    process.env.PRIVATE_API_KEY,process.env.EDITORIAL_REVIEW_KEY,process.env.EDITORIAL_IMPORT_KEY,
-    process.env.WEB_STATS_READ_KEY,process.env.ADMIN_SESSION_SECRET];
-  return value && value.length >= 32 && keys.filter(v=>v===value).length===1 ? value : null;
+// Credenciales aleatorias individuales de 256 bits. Solo se configura su huella.
+const accounts=z.array(z.object({id:z.string().regex(/^[a-z0-9_-]{3,48}$/),
+  role:z.enum(roles),digest:z.string().regex(/^[a-f0-9]{64}$/)}).strict()).max(64);
+const hash=(text:string)=>createHash('sha256').update(text).digest('hex');
+const active=new Map<string,number>();
+const sign=(id:string,role:Role,stamp:string)=>createHmac('sha256',process.env.ADMIN_SESSION_SECRET!)
+  .update(JSON.stringify([id,role,stamp])).digest('hex');
+
+function users(){
+  const rows=accounts.parse(JSON.parse(process.env.ADMIN_IDENTITIES_JSON || '[]'));
+  const reserved=[process.env.ADMIN_SESSION_SECRET,process.env.EDITORIAL_CONFIRM_KEY,
+    process.env.PRIVATE_API_KEY,process.env.EDITORIAL_IMPORT_KEY,process.env.EDITORIAL_REVIEW_KEY,
+    process.env.WEB_STATS_READ_KEY].filter(Boolean).map(x=>hash(x!));
+  if(rows.some(u=>reserved.includes(u.digest))||new Set(rows.map(u=>u.id)).size!==rows.length||
+    new Set(rows.map(u=>u.digest)).size!==rows.length)throw new Error('Configuración inválida');
+  return rows;
 }
 
-function signed(role:Role, until:string, nonce:string) {
-  const body = [role,until,nonce].join('.');
-  const mac = createHmac('sha256',process.env.ADMIN_SESSION_SECRET!).update(body).update(secret(role)!).digest('hex');
-  return body+'.'+mac;
+function token(req:Request){
+  return req.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)||'';
 }
 
-function session(request:Request):Role | null {
-  const raw = request.headers.get('cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1);
-  if (!raw) return null;
-  const [role,until,nonce] = raw.split('.');
-  if ((role!=='moderator' && role!=='reviewer') || !secret(role) || !(Number(until)>Date.now())) return null;
-  return same(raw,signed(role,until,nonce)) ? role : null;
+function session(req:Request){
+  const raw=token(req);
+  if((active.get(hash(raw))||0)<=Date.now())return null;
+  const [id,nonce,mac]=raw.split('.');
+  const user=users().find(u=>u.id===id);
+  if(!user||!same(mac,sign(id,user.role,nonce+user.digest)))return null;
+  return user;
 }
 
 export async function POST(request:Request) {
@@ -64,15 +74,20 @@ export async function POST(request:Request) {
       let value = '';
       if (body.action==='login') {
         if (!attempts(Date.now())) return jsonError('Demasiados intentos',429);
-        const role = z.enum(roles).parse(body.role);
-        const expected = secret(role);
-        if (!expected || typeof body.secret!=='string' || !same(body.secret,expected)) return jsonError('Acceso denegado',403);
-        value = signed(role,String(Date.now()+900000),randomBytes(20).toString('hex'));
+        const user=users().find(u=>u.id===body.id);
+        if(!user||body.role!==user.role||typeof body.secret!=='string'||body.secret.length<32||
+           !same(hash(body.secret),user.digest))return jsonError('Acceso denegado',403);
+        const nonce=randomBytes(24).toString('hex');
+        value=[user.id,nonce,sign(user.id,user.role,nonce+user.digest)].join('.');
+        for(const [k,expiry] of active)if(expiry<=Date.now())active.delete(k);
+        active.set(hash(value),Date.now()+900000);
       }
+      active.delete(hash(token(request)));
       response.cookies.set(cookie,value,{secure:true,httpOnly:true,sameSite:'strict',path:'/',maxAge:value ? 900 : 0});
       return response;
     }
-    const role = session(request);
+    const account = session(request);
+    const role = account?.role;
     if (!role) return jsonError('Sesión vencida',401);
     if (role==='moderator' && body.action==='overview') {
       const [posts,comments,total,publishedPosts,pendingComments,views,activeBanners,phoneLeads,newContactMessages] = await Promise.all([
@@ -89,6 +104,36 @@ export async function POST(request:Request) {
       const {count} = await prisma.comment.updateMany({where:{id,status:'PENDING'},data:{status}});
       return count===1 ? jsonOk({ok:true},{headers}) : jsonError('El comentario ya cambió',409);
     }
+    if (process.env.IMPORT_V2_ENABLED==='true' && account && role!=='moderator') {
+      if(body.action==='list'){
+        const rows=await prisma.editorialImport.findMany({where:{post:{status:'DRAFT'},decision:'pending'},
+          take:50,orderBy:{createdAt:'asc'},select:{revision:true,post:{select:{title:true,metadata:true}}}});
+        return jsonOk(rows.map(x=>({title:x.post.title,revision:x.revision,
+          externalId:(x.post.metadata as {externalId:string}).externalId})),{headers});
+      }
+      if(body.action==='vote2' && role==='reviewer')
+        return jsonOk(await vote(body.vote,account.id),{headers});
+      if(body.action==='preview'||(body.action==='edit' && role==='editor')){
+        const key=z.string().regex(/^[a-zA-Z0-9:_-]{1,128}$/).parse(body.externalId);
+        const identity=hash('lvr:import:2:'+key);
+        const item=await prisma.editorialImport.findUnique({where:{identity},include:{post:{include:{sources:true}}}});
+        if(item && item.post.status==='DRAFT'){
+          const {post,revision,fingerprint:digest,decision}=item;
+          const metadata=post.metadata as {externalId:string;editorialV1:object};
+          if(body.action==='edit'){
+            if(revision!==body.revision||digest!==body.digest)throw new Conflict();
+            const prev=await prisma.importRevision.findUniqueOrThrow({where:{identity_revision:{identity,revision}}});
+            const article={...(prev.payload as object),title:z.string().trim().min(8).max(240).parse(body.title)};
+            const reason=z.string().trim().min(5).max(160).parse(body.reason);
+            const result=await importArticle({article,externalId:key,version:2,digest:fingerprint(article),
+              revision:revision+1,expectedRevision:revision,reason:'correction'},account.id,reason);
+            return jsonOk(result.data,{headers});
+          }
+          return jsonOk({v2:true,revision,fingerprint:digest,decision,title:post.title,content:post.contentText,
+            sources:post.sources.map(({name,url})=>({name,url})),metadata:{externalId:key,editorialV1:metadata.editorialV1}},{headers});
+        }
+      }
+    }
     if (role==='reviewer' && process.env.WEB_EDITORIAL_V1==='true') {
       if (body.action==='preview') {
         const row = await preview(body.externalId);
@@ -98,7 +143,7 @@ export async function POST(request:Request) {
           sources:post.sources.map(({name,url})=>({name,url})),metadata:post.metadata},{headers});
       }
       if (body.action==='vote')
-        return jsonOk(await decide(body.vote,process.env.EDITORIAL_REVIEW_ACTOR || ''),{headers});
+        return jsonOk(await decide(body.vote,account!.id),{headers});
     }
     return jsonError('Permiso insuficiente',403);
   } catch(error) {

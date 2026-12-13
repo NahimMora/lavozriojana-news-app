@@ -18,14 +18,14 @@ export const runtime = 'nodejs';
 export const revalidate = 120;
 
 type Props = {
-  params: { slug: string };
-  searchParams: { page?: string };
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const category = await prisma.category.findUnique({ where: { slug: params.slug } }).catch(() => null);
+  const category = await prisma.category.findUnique({ where: { slug: (await params).slug } }).catch(() => null);
   if (!category || !category.isActive) return notFoundMetadata('Categoría no encontrada');
-  const page = parsePageParam(searchParams.page);
+  const page = parsePageParam((await searchParams).page);
   const path = page > 1 ? `/categoria/${category.slug}?page=${page}` : `/categoria/${category.slug}`;
 
   const title = page > 1 ? `${category.name} - página ${page}` : `${category.name}: noticias de La Rioja`;
@@ -35,11 +35,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
-  const page = parsePageParam(searchParams.page);
+  const page = parsePageParam((await searchParams).page);
   const perPage = 13; /* 1 nota destacada + 12 en grilla de 3 columnas (4 filas completas) */
 
   const category = await prisma.category
-    .findUnique({ where: { slug: params.slug } })
+    .findUnique({ where: { slug: (await params).slug } })
     .catch(() => null);
   if (!category || !category.isActive) notFound();
 

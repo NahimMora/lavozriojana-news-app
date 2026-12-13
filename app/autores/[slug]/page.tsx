@@ -14,8 +14,8 @@ export const runtime = 'nodejs';
 export const revalidate = 300;
 
 type Props = {
-  params: { slug: string };
-  searchParams: { page?: string };
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 };
 
 const SOCIAL_LABELS: Record<string, string> = {
@@ -27,10 +27,10 @@ const SOCIAL_LABELS: Record<string, string> = {
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const author = await getAuthorBySlug(params.slug);
+  const author = await getAuthorBySlug((await params).slug);
   if (!author) return notFoundMetadata('Autor no encontrado');
 
-  const page = parsePageParam(searchParams.page);
+  const page = parsePageParam((await searchParams).page);
   const title = page > 1 ? `${author.name} · Notas, página ${page}` : `${author.name} · Notas y perfil`;
   const description =
     author.bio?.slice(0, 300) ||
@@ -41,10 +41,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function AuthorPage({ params, searchParams }: Props) {
-  const author = await getAuthorBySlug(params.slug);
+  const author = await getAuthorBySlug((await params).slug);
   if (!author) notFound();
 
-  const page = parsePageParam(searchParams.page);
+  const page = parsePageParam((await searchParams).page);
   const perPage = 12;
   const { posts, total } = await getPostsByAuthor(author.id, page, perPage);
   // Pages past the last one are empty: 404 so they never get indexed.

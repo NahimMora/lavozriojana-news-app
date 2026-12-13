@@ -5,10 +5,10 @@ import { parseNumericId } from '@/lib/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-type Context = { params: { id: string } };
+type Context = { params: Promise<{ id: string }> };
 
 export async function POST(request: Request, { params }: Context) {
-  const id = parseNumericId(params.id);
+  const id = parseNumericId((await params).id);
   if (!id) {
     return NextResponse.json({ ok: false, error: { message: 'ID invalido.' } }, { status: 400 });
   }

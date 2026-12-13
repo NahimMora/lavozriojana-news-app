@@ -8,7 +8,7 @@ export function OverlayDialog({ title, className, onClose, children, returnFocus
   className: string;
   onClose: () => void;
   children: React.ReactNode;
-  returnFocusRef: React.RefObject<HTMLButtonElement>;
+  returnFocusRef: React.RefObject<HTMLButtonElement | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();

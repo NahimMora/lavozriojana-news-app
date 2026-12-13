@@ -16,7 +16,7 @@
  * backoff, so a feed that is down costs one timeout per minute, not one per
  * render.
  */
-import type { ZodType, ZodTypeDef } from 'zod';
+import type { ZodType } from 'zod';
 import { FEED_VERSION } from './feed-types';
 
 export const DEFAULT_FEED_BASE_URL = 'https://media.lavozriojana.com/feed/v1';
@@ -109,7 +109,7 @@ export function createFeedClient(options: FeedClientOptions = {}) {
 
   async function fetchAndValidate<T extends { actualizado: string }>(
     name: string,
-    schema: ZodType<T, ZodTypeDef, unknown>,
+    schema: ZodType<T, unknown>,
     maxAgeMs: number
   ): Promise<T | null> {
     if ((failedUntil.get(name) || 0) > now()) return fallback<T>(name, maxAgeMs);
@@ -144,7 +144,7 @@ export function createFeedClient(options: FeedClientOptions = {}) {
    */
   async function load<T extends { actualizado: string }>(
     name: string,
-    schema: ZodType<T, ZodTypeDef, unknown>,
+    schema: ZodType<T, unknown>,
     maxAgeMs: number
   ): Promise<T | null> {
     const cached = memo.get(name);

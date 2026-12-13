@@ -12,17 +12,18 @@ import {
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
-  const [analytics, setAnalytics] = useState(true);
-  const [ads, setAds] = useState(true);
+  const [analytics, setAnalytics] = useState(false);
+  const [ads, setAds] = useState(false);
 
   useEffect(() => {
+    let timer: number | undefined;
     const stored = readStoredConsent();
     if (stored) {
       applyConsentToGtag(stored);
-      setAnalytics(stored.analytics);
-      setAds(stored.ads);
+
     } else {
-      setVisible(true);
+      timer = window.setTimeout(() => setVisible(true), 0);
+
     }
 
     function openPreferences() {
@@ -36,7 +37,7 @@ export function CookieConsent() {
     }
 
     window.addEventListener(CONSENT_REOPEN_EVENT, openPreferences);
-    return () => window.removeEventListener(CONSENT_REOPEN_EVENT, openPreferences);
+    return () => { window.clearTimeout(timer); window.removeEventListener(CONSENT_REOPEN_EVENT, openPreferences); };
   }, []);
 
   function save(choice: Pick<ConsentChoice, 'analytics' | 'ads'>) {
