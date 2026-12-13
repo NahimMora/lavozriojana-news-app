@@ -161,7 +161,7 @@ function requireArticleBody(value: string) {
 
 // El canal heredado nunca autoriza mutaciones del piloto.
 function requireLegacy(metadata: unknown) {
-  if (metadata && typeof metadata === 'object' && 'editorialV1' in metadata)
+  if (metadata && typeof metadata === 'object' && ('editorialV1' in metadata || 'importV2' in metadata))
     throw new Error('Usá el canal de revisión editorial.');
 }
 
@@ -214,11 +214,13 @@ export async function insertPost(tx: Prisma.TransactionClient, input: PostCreate
 }
 
 export async function updatePost(id: number, input: PostPatchInput) {
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(tx => revisePost(tx,id,input,false));
+}
+
+export async function revisePost(tx:Prisma.TransactionClient,id:number,input:PostPatchInput,managed:boolean) {
     const current = await tx.post.findUnique({ where: { id } });
     if (!current) throw new Error('Noticia inexistente.');
-    requireLegacy(current.metadata);
-    requireLegacy(input.metadata);
+    if (!managed) { requireLegacy(current.metadata); requireLegacy(input.metadata); }
 
     const category = input.categoryId || input.categorySlug || input.categoryName ? await resolveCategory(tx, input) : null;
     const author = input.authorId || input.authorSlug || input.authorName ? await resolveAuthor(tx, input) : null;
@@ -236,6 +238,9 @@ export async function updatePost(id: number, input: PostPatchInput) {
       where: { id, updatedAt: current.updatedAt },
       data: {
         ...(flagsOnly ? {updatedAt:current.updatedAt} : {}),
+        ...((contentHtml && contentHtml !== current.contentHtml) ||
+           (input.title && input.title !== current.title) ||
+           (input.excerpt && input.excerpt !== current.excerpt) ? {editorialAt:new Date()} : {}),
         ...(input.title ? { title: input.title } : {}),
         ...(nextSlug ? { slug: nextSlug } : {}),
         ...(input.excerpt ? { excerpt: input.excerpt } : {}),
@@ -290,5 +295,4 @@ export async function updatePost(id: number, input: PostPatchInput) {
       where: { id: updated.id },
       include: publicPostInclude
     });
-  });
 }

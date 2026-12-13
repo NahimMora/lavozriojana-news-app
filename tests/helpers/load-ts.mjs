@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const out = path.join(root, 'node_modules/.cache/lvr-tests');
+const out = path.join(root, 'node_modules/.cache/lvr-tests-'+process.pid);
 const built = new Map();
 
 function resolveSource(fromFile, specifier) {

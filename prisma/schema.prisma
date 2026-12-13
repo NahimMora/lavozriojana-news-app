@@ -95,6 +95,7 @@ model Author {
 }
 
 model Post {
+  editorialAt DateTime?
   id                Int          @id @default(autoincrement())
   title             String       @db.VarChar(240)
   slug              String       @unique @db.VarChar(220)
@@ -247,6 +248,9 @@ model PhoneLead {
   id        Int        @id @default(autoincrement())
   name      String?    @db.VarChar(120)
   phone     String     @db.VarChar(40)
+  consentVersion String? @db.VarChar(32)
+  consentAt DateTime?
+  revokedAt DateTime?
   consent   Boolean    @default(false)
   source    String?    @db.VarChar(240)
   status    LeadStatus @default(ACTIVE)
@@ -326,4 +330,16 @@ model EditorialImport {
   createdAt  DateTime @default(now())
 
   @@map("editorial_imports")
+}
+
+model ImportRevision {
+  identity String @db.Char(64)
+  revision Int
+  digest String @db.Char(64)
+  actor String @db.VarChar(80)
+  reason String @db.VarChar(240)
+  payload Json
+  createdAt DateTime @default(now())
+  @@id([identity,revision])
+  @@map("import_revisions")
 }
