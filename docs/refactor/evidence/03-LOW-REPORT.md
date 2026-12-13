@@ -18,3 +18,7 @@
 El fixture contract.json coincide en ambos árboles, SHA-256 79db799e62f5caeb19c2eeface322ca787fc4258cf8a9600fb1419968038895c. Enlaces Markdown relativos de evidence comprobados localmente. git diff --check desde M0 limpio. El rango anterior contra main incluye espacios heredados. Revisamos altas de texto con patrones de claves, Bearer y correos. Una coincidencia web corresponde al rechazo de user@example.org en check.mjs. Sin cambios de estado operativo ni .env. El barrido por patrones no certifica ausencia absoluta de información sensible.
 
 node docs/refactor/evidence/mobile.mjs RUTA_CHROME. [Antes](antes.png) y [después](despues.png). Ancho de documento en 320, 360 y 768 px de 482/482/768 a 320/360/768 como en MEDIUM. En la captura de 320 se ve el anillo azul completo y el nombre sintético hasta «Ancho» en dos líneas. Conserva Documento y Redes sociales bajo «Fuentes consultadas», sin afirmar verificación. Se omite el enlace local file. El control quita dos reglas CSS en el mismo componente. Pendiente lector de pantalla y página íntegra.
+
+## Cierre · Matriz de 34 hallazgos y dictamen de entrega
+
+[Revisión web](FINAL-WEB-REVIEW.md) · [Autopublicador](https://github.com/NahimMora/news-auto-publisher-lavozriojana/blob/base/refactor-editorial-2026-12-m0/docs/refactor/evidence/FINAL-REVIEW.md) · [Archivos](03-FILES.md). Los controles LOW no autorizan instalación.
