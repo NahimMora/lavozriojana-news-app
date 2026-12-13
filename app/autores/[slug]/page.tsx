@@ -1,3 +1,4 @@
+import { structuredData } from '@/lib/editorial-output';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -76,8 +77,8 @@ export default async function AuthorPage({ params, searchParams }: Props) {
 
   return (
     <div className="container section">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(personJsonLd) }} />
 
       <Breadcrumbs items={[{ label: 'Equipo', href: '/equipo' }, { label: author.name }]} />
 

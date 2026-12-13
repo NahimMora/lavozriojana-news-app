@@ -153,6 +153,12 @@ function videoFields(input: VideoInput) {
   };
 }
 
+function requireArticleBody(value: string) {
+  const html = sanitizeArticleHtml(value);
+  if (!plainTextFromHtml(html).replace(/&nbsp;|\s/g, '')) throw new Error('Falta texto de la noticia.');
+  return html;
+}
+
 // Reservado hasta disponer de identidad durable y revisión con permisos separados.
 function requireLegacy(metadata: unknown) {
   if (metadata && typeof metadata === 'object' && 'editorialV1' in metadata)
@@ -161,9 +167,9 @@ function requireLegacy(metadata: unknown) {
 
 export async function createPost(input: PostCreateInput) {
   requireLegacy(input.metadata);
+  const contentHtml = requireArticleBody(input.contentHtml);
   const category = await resolveCategory(input);
   const author = await resolveAuthor(input);
-  const contentHtml = sanitizeArticleHtml(input.contentHtml);
   const slug = await ensureUniquePostSlug(input.slug || input.title);
   const publishedAt = input.status === PostStatus.PUBLISHED ? input.publishedAt || new Date() : input.publishedAt || null;
 
@@ -214,7 +220,7 @@ export async function updatePost(id: number, input: PostPatchInput) {
 
   const category = input.categoryId || input.categorySlug || input.categoryName ? await resolveCategory(input) : null;
   const author = input.authorId || input.authorSlug || input.authorName ? await resolveAuthor(input) : null;
-  const contentHtml = input.contentHtml ? sanitizeArticleHtml(input.contentHtml) : undefined;
+  const contentHtml = input.contentHtml !== undefined ? requireArticleBody(input.contentHtml) : undefined;
   const nextSlugSource = input.slug;
   const nextSlug = nextSlugSource ? await ensureUniquePostSlug(nextSlugSource, id) : undefined;
   const publishedAt =

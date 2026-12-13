@@ -1,3 +1,4 @@
+import { structuredData } from '@/lib/editorial-output';
 import type { Metadata } from 'next';
 import type { Author } from '@prisma/client';
 import Image from 'next/image';
@@ -54,7 +55,7 @@ export default async function TeamPage() {
 
   return (
     <div className="container section">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(breadcrumbJsonLd) }} />
       <Breadcrumbs items={[{ label: 'Equipo' }]} />
 
       <header className="article-header" style={{ margin: 0 }}>

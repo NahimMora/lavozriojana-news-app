@@ -36,3 +36,11 @@ assert.equal(week(windowParams,Infinity),null);
 for (const patch of [{denominator:0},{numerator:3},{extra:'x'}])
   assert.equal(schema.pilotSchema.safeParse({...data.metadata.editorialV1,...patch}).success,false);
 console.log('Proyección, semana y piloto OK');
+
+const {structuredData, sourceLink} = await loadTs('lib/editorial-output.ts');
+const label = {headline:'Clima < 10 °C'};
+assert.deepEqual(JSON.parse(structuredData(label)),label);
+assert.ok(!structuredData(label).includes('<'));
+assert.ok(sourceLink(data.sourceUrl));
+assert.ok(!sourceLink('file:///local'));
+assert.ok(!sourceLink('https://user@example.org/'));

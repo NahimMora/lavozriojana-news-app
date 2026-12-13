@@ -1,3 +1,4 @@
+import { sourceLink } from '@/lib/editorial-output';
 import type { PostSource, SourceType } from '@prisma/client';
 
 const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
@@ -7,7 +8,7 @@ const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
   COMUNICADO: 'Comunicado',
   ENTREVISTA: 'Entrevista',
   DOCUMENTO: 'Documento',
-  REDES_SOCIALES: 'Redes sociales verificadas',
+  REDES_SOCIALES: 'Redes sociales',
   ELABORACION_PROPIA: 'Elaboración propia'
 };
 
@@ -30,7 +31,7 @@ export function Sources({ sources, legacy }: { sources: PostSource[]; legacy?: L
         {items.map((item) => (
           <li key={item.id}>
             <span className="sources-type">{SOURCE_TYPE_LABELS[item.type]}</span>
-            {item.url ? (
+            {sourceLink(item.url) ? (
               <a href={item.url} target="_blank" rel="noopener noreferrer nofollow">
                 {item.name}
               </a>

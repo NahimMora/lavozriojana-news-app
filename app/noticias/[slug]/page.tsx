@@ -1,3 +1,4 @@
+import { structuredData, sourceLink } from '@/lib/editorial-output';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -145,16 +146,15 @@ export default async function NewsPage({ params }: Props) {
 
   const authorUrl = absoluteUrl(authorProfileUrl(post.author.slug));
   const legacySourceItem = post.sourceName ? { name: post.sourceName, url: post.sourceUrl } : undefined;
-  const allSourceUrls = [
-    ...post.sources.map((source) => source.url).filter((url): url is string => !!url),
-    ...(legacySourceItem?.url ? [legacySourceItem.url] : [])
-  ];
+  const allSourceUrls = [...new Set((post.sources.length
+    ? post.sources.map(source => source.url)
+    : [legacySourceItem?.url]).filter(sourceLink))];
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     '@id': `${articleUrl}#article`,
-    headline: post.title,
+    headline,
     description: post.seoDescription || post.excerpt,
     image: [articleImage],
     datePublished: post.publishedAt?.toISOString(),
@@ -219,8 +219,8 @@ export default async function NewsPage({ params }: Props) {
   return (
     <>
       <article className="news-article">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(breadcrumbJsonLd) }} />
 
         <div className="container">
           <Breadcrumbs

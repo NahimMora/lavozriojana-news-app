@@ -1,3 +1,4 @@
+import { structuredData } from '@/lib/editorial-output';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BannerAd } from '@/components/news/BannerAd';
@@ -95,7 +96,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(breadcrumbJsonLd) }} />
 
       {/* Compact section header: identity without pushing the news down */}
       <div className={`cat-hero category-${cssSlug}`}>

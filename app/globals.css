@@ -1542,6 +1542,8 @@ span.pagination-btn[aria-disabled] { color: var(--muted-2); opacity: .5; cursor:
 .sources-box { margin: 26px 0; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
 .sources-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .sources-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: .87rem; }
+.sources-list li > * { min-width: 0; overflow-wrap: anywhere; }
+.sources-list a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .sources-list a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .sources-list a:hover { color: var(--blue-dark); }
 .sources-type {
