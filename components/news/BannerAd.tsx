@@ -1,3 +1,4 @@
+import {VisibleAd} from './Interaction';
 import Image from 'next/image';
 import type { Banner, BannerSlot } from '@prisma/client';
 import { getActiveBanner } from '@/lib/banners';
@@ -40,6 +41,7 @@ export function BannerSquare({ banner, slot, className }: Props & { banner: Bann
     <div className={`${classes} ad-square`} data-slot={slot}>
       <span className="ad-label">Publicidad</span>
       <div className="ad-frame">
+        {process.env.INTERACTION_COUNTS==='true'&&<VisibleAd id={banner.id}/>}
         {banner.linkUrl ? (
           <a
             href={`/api/banner-click/${banner.id}`}

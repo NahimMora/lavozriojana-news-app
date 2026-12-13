@@ -1,3 +1,4 @@
+import {AlertLink} from './Interaction';
 import React from 'react';
 import {guideSchema} from '@/lib/guide';
 import {pilotSchema} from '@/lib/schemas';
@@ -33,6 +34,6 @@ export function Evidence({metadata,sources}:{metadata:unknown;sources:{url?:stri
     <ol>{data.items.map((item,i)=><li key={i}>{item}</li>)}</ol>
     <p><a href={source.url} rel="noreferrer">{source.name}</a> · {data.contribution}</p>
     {data.kind==='service'&&cta&&/^https:\/\/whatsapp\.com\/channel\/[a-zA-Z0-9_-]+$/.test(cta)?
-      <a href={cta} rel="noreferrer">Elegí recibir avisos de servicios en el canal de WhatsApp</a>:null}
+      process.env.INTERACTION_COUNTS==='true'?<AlertLink href={cta}/>:<a href={cta} rel="noreferrer">Elegí recibir avisos de servicios en el canal de WhatsApp</a>:null}
   </section>;
 }

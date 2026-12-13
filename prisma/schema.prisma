@@ -350,3 +350,13 @@ model ImportOrigin {
   identity String @unique @db.Char(64)
   @@map("import_origins")
 }
+
+// Solo contadores diarios. Sin identificadores de lector ni URLs.
+model InteractionDay {
+  day String @db.Char(10)
+  metric String @db.VarChar(16)
+  bannerId Int
+  total Int @default(0)
+  @@id([day, metric, bannerId])
+  @@map("interaction_days")
+}

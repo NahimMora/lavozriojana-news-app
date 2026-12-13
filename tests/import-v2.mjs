@@ -16,7 +16,14 @@ const unique=(obj,id=randomUUID())=>{
   const article={...obj.article,title:obj.article.title+' '+id,sourceUrl:'https://example.org/'+id};
   return {...obj,externalId:id,article,digest:fingerprint(article)};
 };
-if(process.argv[2]==='c3'){
+if(process.argv[2]==='views'){
+ const {recordPostView}=await loadTs('lib/analytics.ts');
+ const headers=new Headers({'user-agent':'QA navegador','x-real-ip':'192.0.2.5',
+    'x-lvr-analytics':'yes','x-lvr-source':'instagram'});
+ const start=performance.now();
+ const result=await Promise.all(Array.from({length:4},()=>recordPostView(Number(process.argv[3]),headers)));
+ console.log(JSON.stringify({count:result.filter(Boolean).length,ms:Math.round(performance.now()-start)}));
+}else if(process.argv[2]==='c3'){
  const {GET}=await loadTs('app/api/private/stats/posts/route.ts');
  const {params}=JSON.parse(readFileSync(0,'utf8'));
  const res=await GET(new Request('https://example.org/api/private/stats/posts?'+new URLSearchParams(params),
@@ -61,6 +68,14 @@ if(process.argv[2]==='c3'){
  await assert.rejects(importArticle({...a,externalId:randomUUID()}));
  const item=await confirm(proof(a));
  assert.equal(item.id,pair[0].data.id);
+ process.env.ANALYTICS_SALT=randomUUID();
+ const batch=await Promise.all(Array.from({length:3},()=>promisify(execFile)(process.execPath,
+   [process.argv[1],'views',String(item.id)])));
+ const counts=batch.map(r=>JSON.parse(r.stdout.trim().split('\n').at(-1)));
+ assert.equal(counts.reduce((n,b)=>n+b.count,0),1);
+ assert.equal(await prisma.pageView.count({where:{postId:item.id,trafficSource:'instagram'}}),1);
+ assert.equal((await prisma.post.findUniqueOrThrow({where:{id:item.id}})).viewCount,1);
+ console.log('3 procesos, 12 eventos, 1 vista. Duración por lote (ms)',counts.map(b=>b.ms));
  const article={...a.article,title:'La actividad se postergó'};
  const change={...a,article,digest:fingerprint(article)};
  await assert.rejects(importArticle(change));
