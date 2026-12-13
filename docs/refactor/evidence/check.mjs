@@ -26,3 +26,13 @@ const { publicProjection } = await loadTs('lib/public-projection.ts');
 const projected = publicProjection({title:'visible', metadata:{private:'oculto'}, author:{name:'visible', email:'oculto'}, comments:[{ip:'oculto'}]});
 assert.equal(projected.title,'visible');
 assert.equal(JSON.stringify(projected).includes('oculto'), false);
+
+const {week} = await loadTs('lib/week.ts');
+const windowParams = new URLSearchParams({from:'2026-11-30T00:00:00-03:00',to:'2026-12-07T00:00:00-03:00'});
+assert.equal(week(windowParams,Infinity).gte.toISOString(),'2026-11-30T03:00:00.000Z');
+assert.equal(week(windowParams,0),null);
+windowParams.set('from','2026-11-31T00:00:00-03:00');
+assert.equal(week(windowParams,Infinity),null);
+for (const patch of [{denominator:0},{numerator:3},{extra:'x'}])
+  assert.equal(schema.pilotSchema.safeParse({...data.metadata.editorialV1,...patch}).success,false);
+console.log('Proyección, semana y piloto OK');

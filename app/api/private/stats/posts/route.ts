@@ -1,3 +1,4 @@
+import { week } from '@/lib/week';
 import { PostStatus } from '@prisma/client';
 import { requireApiKey } from '@/lib/auth';
 import { getPagination, jsonError, jsonOk } from '@/lib/http';
@@ -11,6 +12,23 @@ export async function GET(request: Request) {
   if (unauthorized) return unauthorized;
 
   const searchParams = new URL(request.url).searchParams;
+  if (searchParams.has('aggregate')) {
+    if (process.env.WEB_STATS_V1 !== 'true') return jsonError('Deshabilitado', 404);
+    const createdAt = week(searchParams, Date.now());
+    if (!createdAt || searchParams.get('aggregate') !== 'week' || searchParams.has('id'))
+      return jsonError('Ventana inválida');
+    try {
+      const count = await prisma.pageView.count({ where: { createdAt } });
+      return jsonOk({v:1, from:searchParams.get('from'), to:searchParams.get('to'),
+        zone:'America/Argentina/La_Rioja', generatedAt:new Date().toISOString(),
+        source:'PageView', method:'rows_v1', eligible:null, observed:null,
+        views:count >= 10 ? count : null, sessions:null, waClicks:null,
+        quality:'partial', reason:count >= 10 ? null : 'insufficient', rows:[]},
+        {headers:{'Cache-Control':'private, no-store'}});
+    } catch {
+      return jsonError('Medición no disponible', 503);
+    }
+  }
   const postId = Number(searchParams.get('id') || 0);
 
   if (postId) {

@@ -42,6 +42,14 @@ export const postSourceSchema = z.object({
   type: z.nativeEnum(SourceType).default('MEDIO')
 });
 
+const detail = z.string().trim().min(1).max(500);
+export const pilotSchema = z.object({
+  kind:z.literal('data'), origin:z.literal('analysis'), contribution:detail,
+  accessedAt:z.string().datetime({offset:true}), dataset:detail, method:detail,
+  unit:detail, numerator:z.number().int().safe().nonnegative(),
+  denominator:z.number().int().safe().positive(), limits:detail
+}).strict().refine(x => x.numerator <= x.denominator);
+
 export const postCreateSchema = z.object({
   title: z.string().trim().min(8).max(240),
   slug: z.string().trim().min(3).max(220).optional(),
@@ -77,7 +85,8 @@ export const postCreateSchema = z.object({
   isFeatured: z.boolean().default(false),
   isBreaking: z.boolean().default(false),
   editorialPriority: z.number().int().min(0).max(1000).default(0),
-  metadata: metadataSchema,
+  metadata: metadataSchema.refine(m => !m || !('editorialV1' in m) ||
+    pilotSchema.safeParse(m.editorialV1).success, 'Serie inválida'),
   // Historia longitudinal asignada por el Story Engine del autopublicador
   // (ver docs/EDITORIAL_CONTEXT_PROGRESS.md en el repo del autopublicador).
   // Opcional: la inmensa mayoria de notas no pertenece a ninguna historia.

@@ -153,7 +153,14 @@ function videoFields(input: VideoInput) {
   };
 }
 
+// Reservado hasta disponer de identidad durable y revisión con permisos separados.
+function requireLegacy(metadata: unknown) {
+  if (metadata && typeof metadata === 'object' && 'editorialV1' in metadata)
+    throw new Error('Ingreso editorial v1 pendiente de habilitación.');
+}
+
 export async function createPost(input: PostCreateInput) {
+  requireLegacy(input.metadata);
   const category = await resolveCategory(input);
   const author = await resolveAuthor(input);
   const contentHtml = sanitizeArticleHtml(input.contentHtml);
@@ -202,6 +209,8 @@ export async function createPost(input: PostCreateInput) {
 export async function updatePost(id: number, input: PostPatchInput) {
   const current = await prisma.post.findUnique({ where: { id } });
   if (!current) throw new Error('Noticia inexistente.');
+  requireLegacy(current.metadata);
+  requireLegacy(input.metadata);
 
   const category = input.categoryId || input.categorySlug || input.categoryName ? await resolveCategory(input) : null;
   const author = input.authorId || input.authorSlug || input.authorName ? await resolveAuthor(input) : null;
