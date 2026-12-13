@@ -59,3 +59,18 @@ export function splitArticleHtmlAfterParagraphs(html: string | null | undefined,
     afterHtml: source.slice(splitAt).trim()
   };
 }
+
+
+// En v2 la bajada puede contener un dato propio, distinto del primer párrafo.
+export function articlePartsForDisplay(post: {
+  title:string; contentHtml:string; contentText:string; excerpt:string; metadata:unknown;
+}, enabled:boolean) {
+  const normalize=(s:string)=>s.trim().toLocaleLowerCase('es-AR').replace(/\s+/g,' ').replace(/[.!?]+$/,'');
+  const summary=normalize(post.excerpt);
+  const metadata=post.metadata;
+  if(enabled && metadata && typeof metadata==='object' && 'importV2' in metadata && metadata.importV2===true
+    && summary && !normalize(post.contentText).includes(summary) && summary!==normalize(post.title)){
+    return {firstParagraphHtml:'',restHtml:post.contentHtml};
+  }
+  return splitFirstArticleParagraph(post.contentHtml);
+}

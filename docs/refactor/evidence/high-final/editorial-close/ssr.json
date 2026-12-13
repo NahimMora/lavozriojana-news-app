@@ -1,0 +1,110 @@
+[
+  {
+    "case": 1,
+    "variant": "control",
+    "width": 360,
+    "empty": 0,
+    "h1": "La biblioteca suma atención los sábados",
+    "lead": "La sala recibirá al público los sábados por la mañana.",
+    "blocks": 0
+  },
+  {
+    "case": 1,
+    "variant": "candidate",
+    "width": 360,
+    "empty": 0,
+    "h1": "La biblioteca suma los sábados a su horario",
+    "lead": "El préstamo de libros seguirá siendo gratuito.",
+    "blocks": 0
+  },
+  {
+    "case": 2,
+    "variant": "control",
+    "width": 360,
+    "empty": 0,
+    "h1": "En Chilecito se investiga una denuncia",
+    "lead": "En Chilecito, la fiscalía investiga una denuncia.",
+    "blocks": 0
+  },
+  {
+    "case": 2,
+    "variant": "candidate",
+    "width": 360,
+    "empty": 0,
+    "h1": "La fiscalía investiga una denuncia en Chilecito",
+    "lead": "La causa sigue sin imputación.",
+    "blocks": 0
+  },
+  {
+    "case": 3,
+    "variant": "control",
+    "width": 360,
+    "empty": 0,
+    "h1": "Chepes abre el registro de turnos a las 09:00",
+    "lead": "El registro de turnos abre a las 09:00 en Chepes.",
+    "blocks": 0
+  },
+  {
+    "case": 3,
+    "variant": "candidate",
+    "width": 360,
+    "empty": 0,
+    "h1": "En Chepes abre el registro de turnos a las 09:00",
+    "lead": "Hay que presentar el documento para pedir turno.",
+    "blocks": 1
+  },
+  {
+    "case": 4,
+    "variant": "control",
+    "width": 360,
+    "empty": 0,
+    "h1": "El teatro reabre después de las obras",
+    "lead": "El teatro vuelve a recibir al público tras las obras.",
+    "blocks": 0
+  },
+  {
+    "case": 4,
+    "variant": "candidate",
+    "width": 360,
+    "empty": 0,
+    "h1": "El teatro vuelve a abrir tras las obras",
+    "lead": "Las obras del teatro llegaron a su fin.",
+    "blocks": 0
+  },
+  {
+    "case": 5,
+    "variant": "control",
+    "width": 360,
+    "empty": 0,
+    "h1": "El festival sigue en pie",
+    "lead": "El festival del sábado se suspendió, según la comuna.",
+    "blocks": 0
+  },
+  {
+    "case": 5,
+    "variant": "candidate",
+    "width": 360,
+    "empty": 0,
+    "h1": "Se suspendió el festival",
+    "lead": "La comuna corrigió el aviso para el sábado.",
+    "blocks": 0
+  },
+  {
+    "case": 6,
+    "variant": "control",
+    "width": 360,
+    "empty": 0,
+    "h1": "Dos de cuatro centros atienden los sábados",
+    "lead": "Dos centros abren los sábados, sobre un total de cuatro.",
+    "blocks": 0
+  },
+  {
+    "case": 6,
+    "variant": "candidate",
+    "width": 360,
+    "empty": 0,
+    "h1": "Dos de cuatro centros abren los sábados",
+    "lead": "El padrón de 2026 incluye cuatro centros.",
+    "blocks": 1
+  }
+]

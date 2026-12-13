@@ -31,7 +31,7 @@ import { absoluteUrl, FACEBOOK_URL, INSTAGRAM_URL, SITE_LOGO_URL, SITE_NAME, SIT
 import { FEED_ALTERNATES, notFoundMetadata, postDocumentTitle, postModifiedDate, postSocialImage } from '@/lib/seo';
 import { getPostBySlug, getRelatedPosts, getStoryTimeline, publicPostInclude } from '@/lib/posts';
 import { prisma } from '@/lib/prisma';
-import { splitArticleHtmlAfterParagraphs, splitFirstArticleParagraph } from '@/lib/article-html';
+import { splitArticleHtmlAfterParagraphs, articlePartsForDisplay } from '@/lib/article-html';
 
 export const runtime = 'nodejs';
 export const revalidate = 60;
@@ -132,7 +132,7 @@ export default async function NewsPage({ params }: Props) {
   const modifiedDate = postModifiedDate(post);
   const relatedOrMostRead = (related.length ? related : mostRead).slice(0, 3);
   const sidebarItems = (related.length ? related : mostRead).slice(0, 5);
-  const articleParts = splitFirstArticleParagraph(post.contentHtml);
+  const articleParts = articlePartsForDisplay(post, process.env.EDITORIAL_BLOCKS_ENABLED==='true');
   const bodyParts = splitArticleHtmlAfterParagraphs(articleParts.restHtml, 2);
   const articleTags = post.tags
     .map((item) => item.tag)
